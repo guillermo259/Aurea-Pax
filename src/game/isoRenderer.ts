@@ -344,6 +344,27 @@ function drawBuildingStructure(
       ctx.fill();
       break;
     }
+    case 'fire_station': {
+      // Vigiles barracks: stone hall, red roof, wide door, water butts and alarm bell.
+      drawPavedYard(ctx, sx, baseY + 4, 47, 23);
+      drawIsoBox(ctx, sx, baseY + 3, 36, 18, 15, '#e4d6bd', '#bfa98a', '#d5c3a4', 'rgba(60,42,24,0.4)');
+      drawGableRoof(ctx, sx, baseY + 3, 40, 20, 15, 9, '#b03a2c', '#85281f');
+      drawArch(ctx, sx + 7, baseY + 17, 9, 11, -0.5);
+      drawArch(ctx, sx - 9, baseY + 12.5, 4, 4.5, 0.5);
+      for (const off of [-17, -10]) {
+        drawIsoBox(ctx, sx + off, baseY + 21 + (off + 17) * 0.5, 7, 3.5, 5, '#8a6238', '#5f4327', '#74522f');
+        fillEllipse(ctx, sx + off, baseY + 16 + (off + 17) * 0.5, 2.6, 1.2, '#6fc2b5');
+      }
+      ctx.strokeStyle = '#5b3b22';
+      ctx.lineWidth = 1.4;
+      ctx.beginPath();
+      ctx.moveTo(sx + 17, baseY + 16);
+      ctx.lineTo(sx + 17, baseY - 14);
+      ctx.lineTo(sx + 12, baseY - 14);
+      ctx.stroke();
+      fillEllipse(ctx, sx + 12, baseY - 10, 3, 3.4, '#e5b74a');
+      break;
+    }
     case 'watchtower': {
       // Squat stone base, narrow shaft and a crenellated lookout gallery.
       drawIsoBox(ctx, sx, baseY + 7, 38, 19, 7, '#cfc5b2', '#9d9381', '#b8ae9b', 'rgba(40,35,30,0.4)');
@@ -1186,6 +1207,7 @@ const WARM_LIT_TYPES = new Set<BuildingType>([
   'forum',
   'horreum',
   'fountain',
+  'fire_station',
 ]);
 
 let lanternGlow: HTMLCanvasElement | undefined;

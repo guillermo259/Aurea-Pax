@@ -28,7 +28,12 @@ import {
   WHEAT_HARVESTS_PER_SOWING,
   WHEAT_SOW_COST,
 } from '../game/catalog';
-import { EXTINGUISH_COST, UPGRADE_CIVES_COST } from '../game/simulation';
+import {
+  EXTINGUISH_COST,
+  FIRE_BRIGADE_COST,
+  hasFireBrigadeCoverage,
+  UPGRADE_CIVES_COST,
+} from '../game/simulation';
 import { Cart, HudSnapshot, PlacedBuilding, ResourceId } from '../game/types';
 import { HugeIcon, type IconData } from './HugeIcon';
 import { BuildingIcon, ResourceIcon } from './RomanIcons';
@@ -309,6 +314,24 @@ export const InspectorPanel: React.FC<InspectorPanelProps> = ({
           />
         )}
 
+        {/* Fire station reach and price per call-out */}
+        {building.type === 'fire_station' && (
+          <>
+            <StatRow
+              icon={FireIcon}
+              label="Radio de acción"
+              value={`radio ${def.serviceRadius}`}
+              valueClassName="text-[#e6dccb]"
+            />
+            <StatRow
+              icon={Coins01Icon}
+              label="Por incendio"
+              value={`${FIRE_BRIGADE_COST} denarios`}
+              valueClassName="text-[#e6dccb]"
+            />
+          </>
+        )}
+
         {/* Market inventory */}
         {building.type === 'market' && (
           <div className="pt-2 border-t border-[#b78e4a]/20 space-y-1.5">
@@ -412,6 +435,11 @@ export const InspectorPanel: React.FC<InspectorPanelProps> = ({
 
         {building.onFireTimer > 0 && (
           <div className="pt-2 border-t border-[#b78e4a]/20">
+            {hasFireBrigadeCoverage(allBuildings, building) && hud.denarii >= FIRE_BRIGADE_COST && (
+              <p className="mb-1.5 text-[11px] text-[#89c983] text-center">
+                Los Vigiles van en camino ({FIRE_BRIGADE_COST} denarios). Extinguir ahora cuesta más.
+              </p>
+            )}
             <button
               type="button"
               disabled={!canAffordFireBrigade}
@@ -433,7 +461,7 @@ export const InspectorPanel: React.FC<InspectorPanelProps> = ({
             </button>
             {!canAffordFireBrigade && (
               <p className="text-[11px] text-[#e5986f] text-center">
-                Necesitas {EXTINGUISH_COST} denarios para la brigada de incendios.
+                Necesitas {EXTINGUISH_COST} denarios para extinguirlo a mano.
               </p>
             )}
           </div>

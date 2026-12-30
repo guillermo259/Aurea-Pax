@@ -32,6 +32,7 @@ export type BuildingType =
   | 'temple'
   | 'forum'
   | 'watchtower'
+  | 'fire_station'
   | 'woodcutter'
   | 'stone_quarry'
   | 'clay_pit'

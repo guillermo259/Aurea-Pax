@@ -152,6 +152,14 @@ export function BuildingIcon({ type, className = 'w-6 h-6' }: { type: BuildingTy
           <circle cx="12" cy="2.5" r="1.6" fill="#f2a13c" />
         </>
       )}
+      {type === 'fire_station' && (
+        <>
+          <rect x="4" y="11" width="16" height="9" fill="#e4d6bd" stroke="#2a2016" strokeWidth="1.3" />
+          <polygon points="3,11 12,4 21,11" fill="#b03a2c" stroke="#2a2016" strokeWidth="1.2" />
+          <path d="M9 20 V16 C9 12.5, 15 12.5, 15 16 V20 Z" fill="#3d3428" />
+          <circle cx="12" cy="8.5" r="1.7" fill="#f2c14e" />
+        </>
+      )}
       {type === 'wheat_farm' && (
         <>
           <rect x="4" y="14" width="16" height="6" rx="1" fill="#cfa238" stroke="#2a2016" strokeWidth="1.2" />

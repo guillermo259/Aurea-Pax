@@ -19,6 +19,7 @@ import {
   demolishAt,
   EXTINGUISH_COST,
   extinguishFire,
+  FIRE_BRIGADE_COST,
   getExtractionReserve,
   getStaffingRatio,
   placeBuilding,
@@ -797,6 +798,49 @@ test('autosave backup recovers the previous save when the primary copy is corrup
     } else {
       delete (globalWithStorage as { localStorage?: Storage }).localStorage;
     }
+  }
+});
+
+function burningWorkshopWithStation() {
+  const world = createStarterWorld(11701);
+  recomputeStaticStatuses(world);
+  const target = world.buildings.find((b) => b.type === 'woodcutter');
+  assert.ok(target);
+  // Next to the woodcutter and touching the road that runs along row 19.
+  const station = { ...target, id: 9500, type: 'fire_station' as const, x: 20, y: 18, onFireTimer: 0 };
+  world.buildings.push(station);
+  recomputeStaticStatuses(world);
+  assert.ok(station.roadConnected);
+  world.denarii = 100;
+  return { world, target, station };
+}
+
+test('a fire station puts out nearby fires for 5 denarii, cheaper than by hand', () => {
+  assert.equal(FIRE_BRIGADE_COST, 5);
+  assert.ok(FIRE_BRIGADE_COST < EXTINGUISH_COST);
+  const { world, target } = burningWorkshopWithStation();
+  target.onFireTimer = 24;
+  stepSimulation(world, 1);
+  assert.ok(target.onFireTimer > 0, 'The crew needs time to arrive');
+  for (let i = 0; i < 6; i++) stepSimulation(world, 1);
+  assert.equal(target.onFireTimer, 0);
+  assert.ok(world.buildings.includes(target));
+  assert.ok(world.pendingNotifications.some((n) => n.title === 'Incendio sofocado'));
+  assert.ok(world.denarii <= 100 - FIRE_BRIGADE_COST && world.denarii > 100 - EXTINGUISH_COST);
+});
+
+test('the fire brigade needs road access, reach and funds', () => {
+  const blocked: Array<(s: ReturnType<typeof burningWorkshopWithStation>) => void> = [
+    ({ station }) => { station.x = 40; station.y = 40; },
+    ({ station }) => { station.roadConnected = false; },
+    ({ world }) => { world.denarii = FIRE_BRIGADE_COST - 1; },
+  ];
+  for (const block of blocked) {
+    const setup = burningWorkshopWithStation();
+    block(setup);
+    setup.target.onFireTimer = 12;
+    stepSimulation(setup.world, 0.1);
+    assert.ok(setup.target.onFireTimer > 0);
   }
 });
 

@@ -177,6 +177,21 @@ export const BUILDINGS: Record<BuildingType, BuildingDef> = {
     description:
       'Otea el horizonte y despeja la niebla en un radio amplio. Abre calzadas hacia yacimientos lejanos.',
   },
+  fire_station: {
+    type: 'fire_station',
+    name: 'Cuartel de Bomberos',
+    latinSubtitle: 'Statio Vigilum',
+    category: 'civic',
+    size: 1,
+    costDenarii: 90,
+    costWood: 4,
+    costStone: 6,
+    upkeepPerMin: 6,
+    serviceRadius: 8,
+    needsRoad: true,
+    description:
+      'Los Vigiles apagan solos los incendios cercanos por menos denarios que una brigada manual.',
+  },
   wheat_farm: {
     type: 'wheat_farm',
     name: 'Granja de Trigo',
@@ -361,7 +376,7 @@ export const BUILD_MENU_GROUPS: Array<{
   {
     category: 'civic',
     label: 'Vivienda y Civismo',
-    items: ['house_liberti', 'fountain', 'temple', 'forum', 'watchtower'],
+    items: ['house_liberti', 'fountain', 'temple', 'forum', 'watchtower', 'fire_station'],
   },
   {
     category: 'food',
@@ -376,7 +391,7 @@ export const BUILD_MENU_GROUPS: Array<{
 ];
 
 export const ALERT_HINTS: Record<string, string> = {
-  on_fire: 'Extingue el incendio desde el inspector o el edificio quedará destruido.',
+  on_fire: 'Extingue el incendio desde el inspector o el edificio quedará destruido. Un Cuartel de Bomberos cercano lo apaga solo.',
   no_road: 'Prolonga una calzada hasta la puerta del edificio.',
   no_input: 'Lleva la materia prima al taller con carretas desde el Horreum.',
   output_full: 'Conecta el edificio a un Horreum o a su siguiente taller.',

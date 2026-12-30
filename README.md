@@ -27,7 +27,7 @@ Aurea Pax es un juego de construcción y logística en vista isométrica 2D. Con
 | 🛣️ **Logística con carretas** | Carretas y ciudadanos recorren tus calzadas. Un taller sin calzada no recibe materia prima. |
 | 🌾 **Cadenas de producción** | Trigo → harina → pan, uva → vino, arcilla → cerámica, además de madera y piedra. |
 | 🏛️ **Una ciudad que crece** | Puedes ascender una Casa Plebeya a Insula Romana si tiene calzada, Fuente, Mercado y pan. |
-| 🔥 **Crisis que atender** | Incendios (la brigada cuesta denarios, y un fuego sin apagar destruye el edificio), escasez de pan prolongada que mata habitantes, calzadas cortadas y bancarrota. |
+| 🔥 **Crisis que atender** | Incendios (apagar a mano cuesta 15 denarios, un Cuartel de Bomberos cercano lo hace solo por 5, y un fuego sin apagar destruye el edificio), escasez de pan prolongada que mata habitantes, calzadas cortadas y bancarrota. |
 | 🌦️ **Clima y día y noche** | La lluvia sube un 12 % el rendimiento de las granjas y el viento lo baja un 10 %. Un día dura 600 segundos de simulación. |
 | 🌫️ **Niebla de guerra** | No puedes construir en terreno inexplorado. Las calzadas y las Torres de Vigía despejan la niebla. |
 | ⏳ **Recursos finitos** | Bosques, canteras y vetas se agotan y dejan el terreno baldío. |
@@ -70,7 +70,7 @@ El ascenso exige calzada, Fuente, Mercado y pan.
 | Categoría | Edificios (tecla) |
 |---|---|
 | Logística | Calzada (1), Horreum (2), Mercado (3) |
-| Cívico | Casa Plebeya (4), Fuente (5), Templo (6), Foro Romano (7), Torre de Vigía, Insula Romana (por ascenso) |
+| Cívico | Casa Plebeya (4), Fuente (5), Templo (6), Foro Romano (7), Torre de Vigía, Cuartel de Bomberos, Insula Romana (por ascenso) |
 | Alimentos | Granja de Trigo (8), Molino (9), Panadería (0), Viñedo, Lagar |
 | Industria | Leñador, Cantera, Pozo de Arcilla, Alfarería |
 

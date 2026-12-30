@@ -1065,7 +1065,7 @@ export default function App() {
         {
           kind: 'resource_shortage',
           severity: 'warning',
-          title: 'Sin denarios para la brigada',
+          title: 'Sin denarios para extinguir',
           message: `Extinguir el incendio cuesta ${EXTINGUISH_COST} denarios.`,
           dedupeKey: 'extinguish_no_funds',
           durationMs: 4000,

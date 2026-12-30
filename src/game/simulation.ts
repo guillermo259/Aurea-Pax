@@ -149,6 +149,44 @@ function destroyBurnedBuilding(world: WorldState, b: PlacedBuilding): void {
   );
 }
 
+/** True when a road-connected fire station can reach the building. */
+export function hasFireBrigadeCoverage(
+  buildings: PlacedBuilding[],
+  target: PlacedBuilding,
+): boolean {
+  return buildings.some(
+    (b) =>
+      b.type === 'fire_station' &&
+      b.roadConnected &&
+      distanceBetweenBuildings(target, b) <= (BUILDINGS.fire_station.serviceRadius ?? 8),
+  );
+}
+
+/** Lets a nearby fire station put out the fire once its crew has had time to arrive. */
+function sendFireBrigade(world: WorldState, b: PlacedBuilding): boolean {
+  if (b.onFireTimer > FIRE_DURATION - FIRE_BRIGADE_DELAY) return false;
+  if (world.denarii < FIRE_BRIGADE_COST || !hasFireBrigadeCoverage(world.buildings, b)) return false;
+  world.denarii -= FIRE_BRIGADE_COST;
+  b.onFireTimer = 0;
+  recomputeStaticStatuses(world);
+  queueNotification(
+    world,
+    {
+      kind: 'fire',
+      severity: 'warning',
+      title: 'Incendio sofocado',
+      message: `Los Vigiles apagaron ${BUILDINGS[b.type].name} por ${FIRE_BRIGADE_COST} denarios.`,
+      dedupeKey: `fire_brigade:${b.id}`,
+      x: b.x,
+      y: b.y,
+      buildingId: b.id,
+      durationMs: 5000,
+    },
+    5,
+  );
+  return true;
+}
+
 function advanceFires(world: WorldState, simDt: number): void {
   const fountains = world.buildings.filter((b) => b.type === 'fountain' && b.roadConnected);
   let anyBurning = false;
@@ -157,6 +195,7 @@ function advanceFires(world: WorldState, simDt: number): void {
   for (const b of world.buildings) {
     if (b.onFireTimer <= 0) continue;
     anyBurning = true;
+    if (sendFireBrigade(world, b)) continue;
     const nearFountain = fountains.some(
       (f) => distanceBetweenBuildings(b, f) <= (BUILDINGS.fountain.serviceRadius ?? 6),
     );
@@ -186,7 +225,7 @@ function advanceFires(world: WorldState, simDt: number): void {
     if (r1.value < 0.35) {
       const idx = Math.floor(r2.value * candidates.length) % candidates.length;
       const target = candidates[idx];
-      target.onFireTimer = 24;
+      target.onFireTimer = FIRE_DURATION;
       world.fireCooldownSeconds = 55;
       queueNotification(
         world,
@@ -194,7 +233,9 @@ function advanceFires(world: WorldState, simDt: number): void {
           kind: 'fire',
           severity: 'critical',
           title: '¡Incendio en la ciudad!',
-          message: `${BUILDINGS[target.type].name} en llamas. Inspecciónelo para extinguir el fuego antes de que se pierda.`,
+          message: world.denarii >= FIRE_BRIGADE_COST && hasFireBrigadeCoverage(world.buildings, target)
+            ? `${BUILDINGS[target.type].name} en llamas. Los Vigiles van en camino.`
+            : `${BUILDINGS[target.type].name} en llamas. Inspecciónelo para extinguir el fuego antes de que se pierda.`,
           dedupeKey: `fire:${target.id}`,
           x: target.x,
           y: target.y,
@@ -215,8 +256,14 @@ export const UPGRADE_CIVES_COST = {
   stone: 2,
 };
 
-/** Cost in denarii of sending the fire brigade to a burning building. */
+/** Cost in denarii of putting out a fire by hand from the inspector. */
 export const EXTINGUISH_COST = 15;
+/** Cost in denarii of each intervention by a fire station crew. */
+export const FIRE_BRIGADE_COST = 5;
+/** Seconds a fire lasts before it destroys the building. */
+const FIRE_DURATION = 24;
+/** Burn time that passes before a fire station crew arrives. */
+const FIRE_BRIGADE_DELAY = 4;
 
 const EXTRACTION_TYPES = new Set<BuildingType>(['woodcutter', 'stone_quarry', 'clay_pit']);
 
