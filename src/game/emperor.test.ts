@@ -176,3 +176,51 @@ test('requests survive a save, hostile values are sanitized and old saves get de
   assert.equal(migrated.favor, 30);
   assert.equal(migrated.request, null);
 });
+
+test('high favor raises taxes and disgrace lowers them', () => {
+  const taxes = (favor: number) => {
+    const world = emptyValley();
+    put(world, 'house_liberti', 10).residents = 8;
+    world.favor = favor;
+    recomputeStaticStatuses(world);
+    return world.taxPerMin;
+  };
+  const base = taxes(30);
+  assert.ok(Math.abs(taxes(74) - base) < 1e-9);
+  assert.ok(Math.abs(taxes(75) - base * 1.1) < 1e-9);
+  assert.ok(Math.abs(taxes(10) - base) < 1e-9);
+  assert.ok(Math.abs(taxes(9) - base * 0.9) < 1e-9);
+});
+
+test('the triumphal arch needs 50 favor and embellishes its neighbourhood', () => {
+  const world = emptyValley();
+  world.stock.wood = 100;
+  world.stock.stone = 100;
+  world.favor = 49;
+  assert.match(canPlaceBuilding(world, 'triumphal_arch', 14, 9).reason ?? '', /50 de favor/);
+  world.favor = 50;
+  assert.equal(canPlaceBuilding(world, 'triumphal_arch', 14, 9).ok, true);
+
+  const house = put(world, 'house_liberti', 10);
+  put(world, 'triumphal_arch', 14);
+  recomputeStaticStatuses(world);
+  assert.equal(house.ambience, 3);
+});
+
+test('the Senate laurel needs 50 favor', () => {
+  const world = emptyValley();
+  put(world, 'forum', 5);
+  // Enough prosperous households to meet every other goal.
+  for (let x = 10; x < 22; x++) {
+    const house = put(world, 'house_liberti', x);
+    house.type = 'house_cives';
+    house.residents = 16;
+  }
+  world.favor = 49;
+  recomputeStaticStatuses(world);
+  assert.ok(world.totalPopulation >= 150 && world.netDenariiPerMin > 0);
+  assert.equal(world.victoryAchieved, false);
+  world.favor = 50;
+  recomputeStaticStatuses(world);
+  assert.equal(world.victoryAchieved, true);
+});

@@ -24,7 +24,7 @@ import {
   getWorkshopBonus,
   hasFireRiskNearby,
 } from './neighborhood';
-import { advanceRequests, deliverToPort, getPort } from './emperor';
+import { advanceRequests, deliverToPort, getFavorTaxMultiplier, getPort } from './emperor';
 import { queueNotification } from './notifications';
 import { findRoadPathBetweenBuildings, getBuildingCenter, getBuildingRoadEntries } from './pathfinding';
 import {
@@ -365,6 +365,9 @@ export function canPlaceBuilding(
     }
   }
 
+  if (def.requiresFavor !== undefined && world.favor < def.requiresFavor) {
+    return { ok: false, reason: `Requiere ${def.requiresFavor} de favor del Emperador` };
+  }
   if (def.requiresWater && !touchesWater(world, x, y, def.size)) {
     return { ok: false, reason: 'Debe construirse tocando el agua' };
   }
@@ -734,9 +737,9 @@ export function recomputeStaticStatuses(world: WorldState): void {
   world.populationLiberti = popLiberti;
   world.populationCives = popCives;
   world.totalPopulation = popLiberti + popCives;
-  world.taxPerMin = taxPerMin;
+  world.taxPerMin = taxPerMin * getFavorTaxMultiplier(world.favor);
   world.upkeepPerMin = upkeepPerMin;
-  world.netDenariiPerMin = taxPerMin - upkeepPerMin;
+  world.netDenariiPerMin = world.taxPerMin - upkeepPerMin;
 
   const forumGoalMet = !VICTORY_GOALS.requiresForum || hasForum;
   const incomeGoalMet = !VICTORY_GOALS.requiresPositiveIncome || world.netDenariiPerMin > 0;
@@ -745,7 +748,8 @@ export function recomputeStaticStatuses(world: WorldState): void {
     world.totalPopulation >= VICTORY_GOALS.targetPopulation &&
     world.populationCives >= VICTORY_GOALS.targetCives &&
     forumGoalMet &&
-    incomeGoalMet
+    incomeGoalMet &&
+    world.favor >= VICTORY_GOALS.targetFavor
   ) {
     world.victoryAchieved = true;
   }

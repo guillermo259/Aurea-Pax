@@ -1,9 +1,12 @@
 import {
   BUILDINGS,
+  FAVOR_DISGRACE,
   FAVOR_FAIL_PENALTY,
+  FAVOR_HONOUR,
   FAVOR_MAX,
   FAVOR_REJECT_PENALTY,
   FAVOR_REWARD,
+  FAVOR_TAX_CHANGE,
   REQUEST_COOLDOWN_SECONDS,
   REQUEST_OPTIONS,
   REQUEST_SECONDS,
@@ -29,6 +32,12 @@ export function getRequestableResources(world: WorldState): ResourceId[] {
           !b.alerts.includes('depleted'),
       ),
   );
+}
+
+export function getFavorTaxMultiplier(favor: number): number {
+  if (favor >= FAVOR_HONOUR) return 1 + FAVOR_TAX_CHANGE;
+  if (favor < FAVOR_DISGRACE) return 1 - FAVOR_TAX_CHANGE;
+  return 1;
 }
 
 function changeFavor(world: WorldState, delta: number): void {

@@ -28,7 +28,7 @@ Aurea Pax es un juego de construcción y logística en vista isométrica 2D. Con
 | 🌾 **Cadenas de producción** | Trigo → harina → pan, uva → vino, arcilla → cerámica, además de madera y piedra. |
 | 🏛️ **Una ciudad que crece** | Puedes ascender una Casa Plebeya a Insula Romana si tiene calzada, Fuente, Mercado, pan y Ambiente 0 o mayor. |
 | 🏘 **Vecindario** | Lo que rodea una casa le da Ambiente: cada punto mueve sus impuestos un 10 % (máximo 40 %). Los talleres rinden un 10 % más por cada vivienda cercana (máximo 30 %). |
-| 📜 **Encargos del Emperador** | Con un Puerto junto al agua, Roma pide madera, piedra, pan, vino o cerámica con plazo. Cumplir paga denarios y da favor; fallar o rechazar lo resta. |
+| 📜 **Encargos del Emperador** | Con un Puerto junto al agua, Roma pide madera, piedra, pan, vino o cerámica con plazo. Cumplir paga denarios y da favor; fallar o rechazar lo resta. Con 50 de favor desbloqueas el Arco de Triunfo, y sin él no hay laurea. |
 | 🔥 **Crisis que atender** | Incendios (apagar a mano cuesta 15 denarios, un Cuartel de Bomberos cercano lo hace solo por 5, y un fuego sin apagar destruye el edificio), escasez de pan prolongada que mata habitantes, calzadas cortadas y bancarrota. |
 | 🌦️ **Clima y día y noche** | La lluvia sube un 12 % el rendimiento de las granjas y el viento lo baja un 10 %. Un día dura 600 segundos de simulación. |
 | 🌫️ **Niebla de guerra** | No puedes construir en terreno inexplorado. Las calzadas y las Torres de Vigía despejan la niebla. |
@@ -60,6 +60,7 @@ El ascenso exige calzada, Fuente, Mercado, pan y Ambiente 0 o mayor.
 |---|---|---|---|
 | Foro | 5 | +3 | |
 | Templo | 5 | +2 | |
+| Arco de Triunfo | 4 | +3 | |
 | Fuente, Mercado, Viñedo | 3 | +1 | |
 | Panadería | 3 | +1 | doble |
 | Molino, Lagar, Leñador, Pozo de Arcilla | 3 | −1 | |
@@ -83,6 +84,12 @@ Los encargos empiezan cuando tienes un Puerto conectado. Solo piden bienes que y
 
 Empiezas con 30 de favor sobre 100. Cumplir suma 10, fallar resta 15 y rechazar resta 5.
 
+| Favor | Efecto |
+|---|---|
+| 50 o más | Puedes construir el Arco de Triunfo y aspirar a la Laurea del Senado |
+| 75 o más | Los impuestos suben un 10 % |
+| Menos de 10 | Los impuestos bajan un 10 % |
+
 ## 🏆 Objetivos del Senado
 
 | Objetivo | Cómo se consigue |
@@ -94,14 +101,14 @@ Empiezas con 30 de favor sobre 100. Cumplir suma 10, fallar resta 15 y rechazar 
 | Un Templo | Los Cives exigen un Templo o un Foro a menos de 9 casillas de su vivienda |
 | El Foro Romano | Construye el Foro y conéctalo a la calzada |
 | Explorar la isla | Despeja el 30 % del mapa |
-| **Laurea del Senado** | 150 habitantes, 60 Cives, Foro y balance de denarios positivo |
+| **Laurea del Senado** | 150 habitantes, 60 Cives, Foro, 50 de favor y balance de denarios positivo |
 
 ## 🏗️ Edificios y bienes
 
 | Categoría | Edificios (tecla) |
 |---|---|
 | Logística | Calzada (1), Horreum (2), Mercado (3), Puerto |
-| Cívico | Casa Plebeya (4), Fuente (5), Templo (6), Foro Romano (7), Torre de Vigía, Cuartel de Bomberos, Insula Romana (por ascenso) |
+| Cívico | Casa Plebeya (4), Fuente (5), Templo (6), Foro Romano (7), Torre de Vigía, Cuartel de Bomberos, Arco de Triunfo, Insula Romana (por ascenso) |
 | Alimentos | Granja de Trigo (8), Molino (9), Panadería (0), Viñedo, Lagar |
 | Industria | Leñador, Cantera, Pozo de Arcilla, Alfarería |
 

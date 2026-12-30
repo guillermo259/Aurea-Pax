@@ -1,4 +1,4 @@
-import { WHEAT_HARVESTS_PER_SOWING } from './catalog';
+import { VICTORY_GOALS, WHEAT_HARVESTS_PER_SOWING } from './catalog';
 import { WorldState } from './types';
 
 export interface ObjectiveStatus {
@@ -57,6 +57,12 @@ export function getObjectives(world: WorldState): ObjectiveStatus[] {
       done: buildings.some((b) => b.type === 'forum' && b.roadConnected),
     },
     {
+      id: 'favor',
+      label: 'Favor del Emperador',
+      hint: `Construye un Puerto junto al agua y cumple encargos hasta llegar a ${VICTORY_GOALS.targetFavor} de favor (ahora ${world.favor}).`,
+      done: world.favor >= VICTORY_GOALS.targetFavor,
+    },
+    {
       id: 'explore',
       label: 'Explorar la isla',
       hint: `Despeja el 30% del mapa con calzadas y Torres de Vigía (ahora ${Math.round(explored * 100)}%) para descubrir bosques, canteras y vetas lejanas.`,
@@ -65,7 +71,7 @@ export function getObjectives(world: WorldState): ObjectiveStatus[] {
     {
       id: 'victory',
       label: 'Laurea del Senado',
-      hint: '150 habitantes, 60 Cives, Foro y balance de denarios positivo.',
+      hint: '150 habitantes, 60 Cives, Foro, 50 de favor y balance de denarios positivo.',
       done: world.victoryAchieved,
     },
   ];

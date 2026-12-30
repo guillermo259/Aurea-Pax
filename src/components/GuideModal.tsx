@@ -72,7 +72,7 @@ export function GuideModal({ section, onSelectSection, onClose }: GuideModalProp
           <li><strong>Conecta la colonia.</strong> Une las viviendas y los talleres al Horreum con calzadas para que circulen las carretas.</li>
           <li><strong>Produce pan.</strong> Lleva trigo al molino y harina a la panadería. El mercado distribuye el pan a las viviendas cercanas.</li>
           <li><strong>Cuida el vecindario.</strong> Templos, fuentes y mercados suben el Ambiente de las casas y sus impuestos. El ruido y el humo de los talleres lo bajan, aunque un taller con casas al lado produce más.</li>
-          <li><strong>Atiende al Emperador.</strong> Construye un Puerto junto al agua. Si aceptas un encargo, las carretas llevan la mercancía del Horreum al Puerto antes de que venza el plazo.</li>
+          <li><strong>Atiende al Emperador.</strong> Construye un Puerto junto al agua. Si aceptas un encargo, las carretas llevan la mercancía del Horreum al Puerto antes de que venza el plazo. Necesitas 50 de favor para ganar.</li>
           <li><strong>Consulta tus objetivos.</strong> El panel de objetivos muestra qué le falta a tu colonia. En el libro de cuentas puedes revisar las existencias y los gastos.</li>
         </ol>
       ) : (

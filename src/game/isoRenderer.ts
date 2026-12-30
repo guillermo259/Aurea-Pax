@@ -305,6 +305,22 @@ function drawBuildingStructure(
       drawIsoBox(ctx, sx + 17, baseY + 37, 10, 5, 4, '#ac8857', '#70573d', '#8f704b');
       break;
     }
+    case 'triumphal_arch': {
+      // Two marble piers joined by an inscribed attic with a gilded statue
+      drawPavedYard(ctx, sx, baseY + 4, 50, 25);
+      drawIsoBox(ctx, sx - 13, baseY + 8, 14, 7, 26, '#f2ebdc', '#c4baa6', '#ded5c2', 'rgba(40,35,30,0.45)');
+      drawIsoBox(ctx, sx + 13, baseY + 8, 14, 7, 26, '#f2ebdc', '#c4baa6', '#ded5c2', 'rgba(40,35,30,0.45)');
+      drawIsoBox(ctx, sx, baseY - 20, 42, 14, 10, '#f7f1e4', '#cfc5b1', '#e6ddca', 'rgba(40,35,30,0.45)');
+      ctx.strokeStyle = '#c9963e';
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.arc(sx, baseY - 1, 9, Math.PI, Math.PI * 2);
+      ctx.stroke();
+      ctx.fillStyle = '#dfb144';
+      ctx.fillRect(sx - 2, baseY - 38, 4, 9);
+      fillEllipse(ctx, sx, baseY - 40, 2.6, 2.6, '#dfb144');
+      break;
+    }
     case 'port': {
       // Jetty on piles, a customs shed and a moored merchant boat
       drawPavedYard(ctx, sx, baseY + 4, 52, 26);

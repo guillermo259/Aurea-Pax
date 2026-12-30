@@ -1,4 +1,4 @@
-import { RESOURCE_META } from '../game/catalog';
+import { FAVOR_ARCH, FAVOR_DISGRACE, FAVOR_HONOUR, RESOURCE_META } from '../game/catalog';
 import { HudSnapshot } from '../game/types';
 import { ResourceIcon } from './RomanIcons';
 
@@ -16,6 +16,14 @@ export function EmperorCard({ hud, onAccept, onReject }: EmperorCardProps) {
   const { request } = hud;
   if (!request && !hud.hasPort) return null;
   const label = request ? RESOURCE_META[request.resource].label : '';
+  const standing =
+    hud.favor >= FAVOR_HONOUR
+      ? 'El Emperador te honra: +10% de impuestos.'
+      : hud.favor < FAVOR_DISGRACE
+        ? 'En desgracia: −10% de impuestos.'
+        : hud.favor < FAVOR_ARCH
+          ? `Con ${FAVOR_ARCH} de favor: Arco de Triunfo y derecho a la laurea.`
+          : `Con ${FAVOR_HONOUR} de favor: +10% de impuestos.`;
 
   return (
     <section
@@ -26,6 +34,7 @@ export function EmperorCard({ hud, onAccept, onReject }: EmperorCardProps) {
         <h2 className="font-display text-sm font-bold text-[#f4ca64]">Encargo del Emperador</h2>
         <span className="font-mono-num text-[#d6c9b4] whitespace-nowrap">Favor {hud.favor}</span>
       </div>
+      <p className="mb-1.5 text-[11px] text-[#d8b46c]">{standing}</p>
 
       {!request && (
         <p className="text-[#b9aa94]">

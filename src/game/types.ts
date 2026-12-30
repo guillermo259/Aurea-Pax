@@ -34,6 +34,7 @@ export type BuildingType =
   | 'watchtower'
   | 'port'
   | 'fire_station'
+  | 'triumphal_arch'
   | 'woodcutter'
   | 'stone_quarry'
   | 'clay_pit'
@@ -79,6 +80,8 @@ export interface BuildingDef {
   taxPerMin?: number;
   needsRoad: boolean;
   requiresWater?: boolean;
+  /** Favor with the Emperor needed to build it. */
+  requiresFavor?: number;
   description: string;
   hotkey?: string;
 }
@@ -239,6 +242,7 @@ export interface VictoryGoals {
   targetCives: number;
   requiresForum: boolean;
   requiresPositiveIncome: boolean;
+  targetFavor: number;
 }
 
 export interface EmperorRequest {
