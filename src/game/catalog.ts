@@ -27,7 +27,7 @@ export const RESOURCE_ORDER: ResourceId[] = [
   'pottery',
 ];
 
-export const WHEAT_HARVESTS_PER_SOWING = 10;
+export const WHEAT_HARVESTS_PER_SOWING = 15;
 export const WHEAT_SOW_COST = 1;
 
 export const VICTORY_GOALS: VictoryGoals = {
