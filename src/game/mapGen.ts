@@ -391,6 +391,9 @@ export function createStarterWorld(seed = 11701): WorldState {
   paintCluster(35 + jitter(2), 29 + jitter(2), 2.0, 'clay');
   paintCluster(8 + jitter(2), 34 + jitter(2), 2.2, 'fertile');
 
+  // The starter woodcutter must stand on timber whatever way the grove shifted.
+  tiles[getTileIndex(21, 19, width)].terrain = 'forest';
+
   // Assign finite reserves after all terrain painting has finished.
   for (const tile of tiles) {
     if (tile.terrain === 'forest' || tile.terrain === 'stone' || tile.terrain === 'clay') {

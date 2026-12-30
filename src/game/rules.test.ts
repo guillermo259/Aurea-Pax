@@ -799,3 +799,12 @@ test('autosave backup recovers the previous save when the primary copy is corrup
     }
   }
 });
+
+test('the starter woodcutter stands on timber for any seed', () => {
+  for (let seed = 0; seed < 200; seed++) {
+    const world = createStarterWorld(seed);
+    const woodcutter = world.buildings.find((b) => b.type === 'woodcutter');
+    assert.ok(woodcutter, `seed ${seed} has no woodcutter`);
+    assert.ok((getExtractionReserve(world, woodcutter) ?? 0) > 0, `seed ${seed} starts with no timber`);
+  }
+});
