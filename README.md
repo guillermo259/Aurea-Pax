@@ -158,6 +158,10 @@ Cada push a `main` ejecuta el workflow de GitHub Pages. Compila con `--base=/Aur
 
 Abre un issue o un pull request. Antes de enviarlo, ejecuta `npm run lint` y `npm test`.
 
+## 📄 Licencia
+
+Cualquiera puede usar, modificar y distribuir este proyecto, con la condición de que toda versión se siga llamando **AUREA-PAX**. Consulta [LICENSE](LICENSE).
+
 ## 🙏 Inspiración
 
 Aurea Pax se inspira en *Anno 117: Pax Romana*. Es un proyecto independiente, sin relación con Ubisoft.

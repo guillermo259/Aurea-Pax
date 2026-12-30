@@ -1,0 +1,55 @@
+Licencia AUREA-PAX (basada en MIT, con condición de nombre)
+AUREA-PAX License (MIT-based, with a name condition)
+
+Copyright (c) 2025 Guillermo Hernandez
+
+== Español ==
+
+Se concede permiso, libre de cargos, a cualquier persona que obtenga una copia
+de este software y de los archivos de documentación asociados (el "Software"),
+para usar, copiar, modificar, fusionar, publicar, distribuir, sublicenciar y/o
+vender copias del Software, y para permitir lo mismo a quienes reciban el
+Software, sujeto a las siguientes condiciones:
+
+1. El aviso de copyright anterior y este aviso de licencia se incluirán en
+   todas las copias o partes sustanciales del Software.
+
+2. Nombre obligatorio: toda versión del Software, ya sea original, modificada,
+   derivada o redistribuida, debe llamarse "AUREA-PAX". No se puede cambiar,
+   traducir ni reemplazar este nombre, y debe aparecer de forma visible en el
+   título del proyecto, en la documentación y en la interfaz del programa. Se
+   puede añadir un sufijo descriptivo (por ejemplo, "AUREA-PAX Edición X"),
+   siempre que "AUREA-PAX" se conserve completo.
+
+EL SOFTWARE SE PROPORCIONA "TAL CUAL", SIN GARANTÍA DE NINGÚN TIPO, EXPRESA O
+IMPLÍCITA, INCLUYENDO, SIN LIMITARSE A, LAS GARANTÍAS DE COMERCIABILIDAD,
+IDONEIDAD PARA UN FIN PARTICULAR Y NO INFRACCIÓN. EN NINGÚN CASO LOS AUTORES O
+TITULARES DEL COPYRIGHT SERÁN RESPONSABLES POR RECLAMACIÓN, DAÑO U OTRA
+RESPONSABILIDAD, YA SEA EN UNA ACCIÓN CONTRACTUAL, EXTRACONTRACTUAL O DE OTRO
+TIPO, DERIVADA DEL SOFTWARE O DE SU USO U OTROS TRATOS CON EL SOFTWARE.
+
+== English ==
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to use,
+copy, modify, merge, publish, distribute, sublicense, and/or sell copies of the
+Software, and to permit persons to whom the Software is furnished to do so,
+subject to the following conditions:
+
+1. The above copyright notice and this permission notice shall be included in
+   all copies or substantial portions of the Software.
+
+2. Required name: every version of the Software, whether original, modified,
+   derived or redistributed, must be named "AUREA-PAX". This name may not be
+   changed, translated or replaced, and it must appear visibly in the project
+   title, in the documentation and in the program interface. A descriptive
+   suffix may be added (for example, "AUREA-PAX Edition X"), as long as
+   "AUREA-PAX" is kept intact.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
