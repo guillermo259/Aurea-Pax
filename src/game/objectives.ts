@@ -24,7 +24,7 @@ export function getObjectives(world: WorldState): ObjectiveStatus[] {
     {
       id: 'sow',
       label: 'Primera cosecha',
-      hint: 'Siembra una Granja de Trigo y deja que madure. Tras varias cosechas el campo pide 1 Trigo para resembrar.',
+      hint: 'Siembra una Granja de Trigo y deja que madure. Tras varias cosechas, vuelve a sembrarla desde el inspector.',
       done: buildings.some(
         (b) =>
           b.type === 'wheat_farm' &&

@@ -26,7 +26,6 @@ import {
   BUILDINGS,
   RESOURCE_META,
   WHEAT_HARVESTS_PER_SOWING,
-  WHEAT_SOW_COST,
 } from '../game/catalog';
 import {
   EXTINGUISH_COST,
@@ -284,23 +283,18 @@ export const InspectorPanel: React.FC<InspectorPanelProps> = ({
             />
             <button
               type="button"
-              disabled={Boolean(building.sown) || hud.stock.wheat < WHEAT_SOW_COST}
+              disabled={Boolean(building.sown)}
               onClick={() => onSowWheat(building.id)}
               className={`w-full py-2 px-3 rounded text-xs font-semibold transition-colors ${
-                !building.sown && hud.stock.wheat >= WHEAT_SOW_COST
+                !building.sown
                   ? 'bg-[#c9953c] text-[#17120c] hover:bg-[#dba84f] cursor-pointer'
                   : 'bg-[#2a231c] text-[#8d7f6b] cursor-not-allowed'
               }`}
             >
               {building.sown
                 ? 'Campo ya sembrado'
-                : `Sembrar (${WHEAT_SOW_COST} Trigo) · ${WHEAT_HARVESTS_PER_SOWING} cosechas`}
+                : `Sembrar · ${WHEAT_HARVESTS_PER_SOWING} cosechas`}
             </button>
-            {!building.sown && hud.stock.wheat < WHEAT_SOW_COST && (
-              <p className="text-[11px] text-[#e5986f]">
-                No queda Trigo en el Horreum. Reserva una cosecha para poder sembrar.
-              </p>
-            )}
           </div>
         )}
 
