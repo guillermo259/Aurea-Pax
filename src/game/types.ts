@@ -158,6 +158,10 @@ export interface PlacedBuilding {
   hasWine: boolean;
   hasPottery: boolean;
   upgradeReady: boolean;
+  /** Housing: points from nearby buildings and nature; moves taxes and gates the upgrade. */
+  ambience: number;
+  /** Workshops: extra production speed from houses next door (0.1 = +10%). */
+  neighborBonus: number;
   onFireTimer: number;
   /** Seconds without bread; after a grace period residents start dying. */
   starvationTimer: number;
@@ -282,6 +286,13 @@ export interface WorldState {
   fogVersion: number;
 }
 
+export interface AmbienceSource {
+  /** Missing for terrain. */
+  type?: BuildingType;
+  label: string;
+  points: number;
+}
+
 export interface HudSnapshot {
   phase: GamePhase;
   speed: 0 | 1 | 2 | 3;
@@ -312,6 +323,7 @@ export interface HudSnapshot {
   selectedBuilding: PlacedBuilding | null;
   selectedCart: Cart | null;
   selectedReserve: number | null;
+  selectedAmbienceSources: AmbienceSource[];
 }
 
 export interface SavePayload {

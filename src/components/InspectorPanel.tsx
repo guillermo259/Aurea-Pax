@@ -17,6 +17,7 @@ import {
   SproutIcon,
   Store01Icon,
   SunCloud01Icon,
+  SparklesIcon,
   UserGroupIcon,
   WaterPumpIcon,
 } from '@hugeicons/core-free-icons';
@@ -24,6 +25,7 @@ import {
   ALERT_HINTS,
   ALERT_LABELS,
   BUILDINGS,
+  NEIGHBOR_EFFECTS,
   RESOURCE_META,
   WHEAT_HARVESTS_PER_SOWING,
 } from '../game/catalog';
@@ -33,6 +35,7 @@ import {
   hasFireBrigadeCoverage,
   UPGRADE_CIVES_COST,
 } from '../game/simulation';
+import { getAmbienceTaxMultiplier } from '../game/neighborhood';
 import { Cart, HudSnapshot, PlacedBuilding, ResourceId } from '../game/types';
 import { HugeIcon, type IconData } from './HugeIcon';
 import { BuildingIcon, ResourceIcon } from './RomanIcons';
@@ -65,6 +68,8 @@ const ResourceStatRow: React.FC<{
     <span className="font-mono-num">{value}</span>
   </div>
 );
+
+const signed = (value: number) => (value > 0 ? `+${value}` : `${value}`);
 
 interface InspectorPanelProps {
   hud: HudSnapshot;
@@ -138,6 +143,8 @@ export const InspectorPanel: React.FC<InspectorPanelProps> = ({
 
   if (!building) return null;
   const def = BUILDINGS[building.type];
+  const neighborEffect = NEIGHBOR_EFFECTS[building.type];
+  const taxChange = Math.round((getAmbienceTaxMultiplier(building.ambience) - 1) * 100);
   const canAffordFireBrigade = hud.denarii >= EXTINGUISH_COST;
   const canUpgradeAfford =
     building.type === 'house_liberti' &&
@@ -250,6 +257,29 @@ export const InspectorPanel: React.FC<InspectorPanelProps> = ({
           </>
         )}
 
+        {/* What this building does to the houses around it */}
+        {neighborEffect && (
+          <div className="pt-2 border-t border-[#b78e4a]/20 space-y-1.5">
+            <StatRow
+              icon={SparklesIcon}
+              label="Ambiente a casas"
+              value={`${signed(neighborEffect.ambience)} · radio ${neighborEffect.radius}`}
+              valueClassName={neighborEffect.ambience > 0 ? 'text-[#89c983]' : 'text-[#f08b78]'}
+            />
+            {def.produces && (
+              <StatRow
+                icon={UserGroupIcon}
+                label="Ayuda de vecinos"
+                value={`+${Math.round(building.neighborBonus * 100)}% producción`}
+                valueClassName={building.neighborBonus > 0 ? 'text-[#89c983]' : 'text-[#d6c9b4]'}
+              />
+            )}
+            {neighborEffect.fireRisk && (
+              <p className="text-[11px] text-[#e5986f]">Duplica el riesgo de incendio en su radio.</p>
+            )}
+          </div>
+        )}
+
         {/* Finite extraction deposit */}
         {hud.selectedReserve !== null && (
           <div className="pt-2 border-t border-[#b78e4a]/20 space-y-1.5">
@@ -360,6 +390,24 @@ export const InspectorPanel: React.FC<InspectorPanelProps> = ({
               value={`${Math.round(building.residents)} / ${def.maxResidents}`}
               valueClassName="font-semibold"
             />
+            <StatRow
+              icon={SparklesIcon}
+              label="Ambiente"
+              value={`${signed(building.ambience)} · impuestos ${signed(taxChange)}%`}
+              valueClassName={
+                building.ambience > 0
+                  ? 'text-[#89c983]'
+                  : building.ambience < 0
+                    ? 'text-[#f08b78]'
+                    : 'text-[#d6c9b4]'
+              }
+            />
+            {hud.selectedAmbienceSources.map((source) => (
+              <div key={source.label} className="flex justify-between pl-5 text-[11px] text-[#b9aa94]">
+                <span>{source.label}</span>
+                <span className="font-mono-num">{signed(source.points)}</span>
+              </div>
+            ))}
             <div className="grid grid-cols-3 gap-1.5 pt-0.5">
               {housingNeeds.map((need) => (
                 <div
@@ -407,6 +455,11 @@ export const InspectorPanel: React.FC<InspectorPanelProps> = ({
                   {UPGRADE_CIVES_COST.stone}p
                 </span>
               </button>
+            )}
+            {building.type === 'house_liberti' && building.ambience < 0 && (
+              <p className="text-[11px] text-[#e5986f]">
+                Para ascender, el Ambiente debe ser 0 o mayor.
+              </p>
             )}
           </div>
         )}

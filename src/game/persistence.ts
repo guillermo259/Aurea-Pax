@@ -243,6 +243,8 @@ function sanitizeBuildings(
       hasWine: false,
       hasPottery: false,
       upgradeReady: false,
+      ambience: 0,
+      neighborBonus: 0,
       onFireTimer: clampNumber(raw.onFireTimer, 0, 0, 3600),
       starvationTimer: clampNumber(raw.starvationTimer, 0, 0, 3600),
       alerts: [],

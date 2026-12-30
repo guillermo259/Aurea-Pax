@@ -41,7 +41,7 @@ export function getObjectives(world: WorldState): ObjectiveStatus[] {
     {
       id: 'cives',
       label: 'Una Insula de Cives',
-      hint: 'Asciende una Casa Plebeya con calzada, Fuente, Mercado y Pan.',
+      hint: 'Asciende una Casa Plebeya con calzada, Fuente, Mercado, Pan y Ambiente 0 o mayor.',
       done: buildings.some((b) => b.type === 'house_cives'),
     },
     {

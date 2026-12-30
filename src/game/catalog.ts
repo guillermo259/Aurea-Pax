@@ -96,7 +96,7 @@ export const BUILDINGS: Record<BuildingType, BuildingDef> = {
     isHousing: true,
     tier: 'liberti',
     maxResidents: 8,
-    taxPerMin: 9,
+    taxPerMin: 7,
     needsRoad: true,
     description: 'Hogar de Liberti. Requiere calzada, Fuente y Pan del Mercado.',
     hotkey: '4',
@@ -114,7 +114,7 @@ export const BUILDINGS: Record<BuildingType, BuildingDef> = {
     isHousing: true,
     tier: 'cives',
     maxResidents: 16,
-    taxPerMin: 24,
+    taxPerMin: 20,
     needsRoad: true,
     description: 'Residencia de Cives. Requiere además Vino, Cerámica y Templo/Foro.',
   },
@@ -390,6 +390,39 @@ export const BUILD_MENU_GROUPS: Array<{
     items: ['woodcutter', 'stone_quarry', 'clay_pit', 'pottery'],
   },
 ];
+
+export const EXTRACTION_TYPES = new Set<BuildingType>(['woodcutter', 'stone_quarry', 'clay_pit']);
+
+export interface NeighborEffect {
+  radius: number;
+  /** Ambience points given to houses within the radius. */
+  ambience: number;
+  /** Buildings within the radius are twice as likely to be the one that catches fire. */
+  fireRisk?: boolean;
+}
+
+export const NEIGHBOR_EFFECTS: Partial<Record<BuildingType, NeighborEffect>> = {
+  forum: { radius: 5, ambience: 3 },
+  temple: { radius: 5, ambience: 2 },
+  fountain: { radius: 3, ambience: 1 },
+  market: { radius: 3, ambience: 1 },
+  vineyard: { radius: 3, ambience: 1 },
+  bakery: { radius: 3, ambience: 1, fireRisk: true },
+  mill: { radius: 3, ambience: -1 },
+  winery: { radius: 3, ambience: -1 },
+  woodcutter: { radius: 3, ambience: -1 },
+  clay_pit: { radius: 3, ambience: -1 },
+  stone_quarry: { radius: 4, ambience: -2 },
+  pottery: { radius: 4, ambience: -2, fireRisk: true },
+};
+
+/** Distance at which standing trees or water give a house one ambience point. */
+export const TERRAIN_AMBIENCE_RADIUS = 3;
+/** Share of house taxes won or lost per ambience point, up to AMBIENCE_LIMIT points. */
+export const AMBIENCE_TAX_STEP = 0.1;
+export const AMBIENCE_LIMIT = 4;
+export const WORKSHOP_BONUS_PER_HOUSE = 0.1;
+export const WORKSHOP_BONUS_MAX = 0.3;
 
 export const ALERT_HINTS: Record<string, string> = {
   on_fire: 'Extingue el incendio desde el inspector o el edificio quedará destruido. Un Cuartel de Bomberos cercano lo apaga solo.',

@@ -2,6 +2,7 @@ import {
   ALERT_LABELS,
   MAX_BUILDINGS,
   BUILDINGS,
+  EXTRACTION_TYPES,
   RESOURCE_META,
   RESOURCE_ORDER,
   VICTORY_GOALS,
@@ -17,6 +18,12 @@ import {
   inBounds,
   revealAround,
 } from './mapGen';
+import {
+  getAmbienceSources,
+  getAmbienceTaxMultiplier,
+  getWorkshopBonus,
+  hasFireRiskNearby,
+} from './neighborhood';
 import { findRoadPathBetweenBuildings, getBuildingCenter, getBuildingRoadEntries } from './pathfinding';
 import {
   AlertReason,
@@ -224,8 +231,10 @@ function advanceFires(world: WorldState, simDt: number): void {
 
     // 25% check trigger when cooldown elapses; retry every 14s if clear
     if (r1.value < 0.35) {
-      const idx = Math.floor(r2.value * candidates.length) % candidates.length;
-      const target = candidates[idx];
+      const weights = candidates.map((b) => (hasFireRiskNearby(world, b) ? 2 : 1));
+      let pick = r2.value * weights.reduce((sum, weight) => sum + weight, 0);
+      const idx = weights.findIndex((weight) => (pick -= weight) < 0);
+      const target = candidates[Math.max(0, idx)];
       target.onFireTimer = FIRE_DURATION;
       world.fireCooldownSeconds = 55;
       queueNotification(
@@ -267,8 +276,6 @@ const FIRE_DURATION = 24;
 const FIRE_BRIGADE_DELAY = 4;
 /** A fire next to a working fountain burns at this share of its normal speed. */
 const FOUNTAIN_BURN_RATE = 0.5;
-
-const EXTRACTION_TYPES = new Set<BuildingType>(['woodcutter', 'stone_quarry', 'clay_pit']);
 
 /** Remaining extraction units for a woodcutter/quarry/clay pit, or null otherwise. */
 export function getExtractionReserve(world: WorldState, b: PlacedBuilding): number | null {
@@ -553,6 +560,9 @@ export function canUpgradeHouse(world: WorldState, building: PlacedBuilding): Pl
     return { ok: false, reason: 'Solo las Casas Plebeyas pueden ascender' };
   }
   if (!building.upgradeReady) {
+    if (building.hasWater && building.hasMarket && building.hasBread && building.ambience < 0) {
+      return { ok: false, reason: 'El Ambiente debe ser 0 o mayor: aleja talleres o acerca servicios' };
+    }
     return { ok: false, reason: 'Cubre calzada, Fuente, Mercado y Pan primero' };
   }
   if (world.denarii < UPGRADE_CIVES_COST.denarii) {
@@ -658,6 +668,7 @@ export function recomputeStaticStatuses(world: WorldState): void {
       b.hasBread = coveringMarkets.some((m) => (m.marketStock.bread ?? 0) > 0.05);
       b.hasWine = coveringMarkets.some((m) => (m.marketStock.wine ?? 0) > 0.05);
       b.hasPottery = coveringMarkets.some((m) => (m.marketStock.pottery ?? 0) > 0.05);
+      b.ambience = getAmbienceSources(world, b).reduce((sum, source) => sum + source.points, 0);
 
       if (!b.hasWater) alerts.push('no_water');
       if (!b.hasMarket) alerts.push('no_market');
@@ -665,7 +676,8 @@ export function recomputeStaticStatuses(world: WorldState): void {
 
       if (b.type === 'house_liberti') {
         b.upgradeReady =
-          b.onFireTimer <= 0 && b.roadConnected && b.hasWater && b.hasMarket && b.hasBread;
+          b.onFireTimer <= 0 && b.roadConnected && b.hasWater && b.hasMarket && b.hasBread &&
+          b.ambience >= 0;
         const score =
           (b.roadConnected ? 0.25 : 0) +
           (b.hasWater ? 0.25 : 0) +
@@ -691,9 +703,14 @@ export function recomputeStaticStatuses(world: WorldState): void {
 
       const maxRes = def.maxResidents ?? 8;
       if (b.onFireTimer <= 0) {
-        taxPerMin += (b.residents / maxRes) * (def.taxPerMin ?? 0) * (0.5 + 0.5 * b.satisfaction);
+        taxPerMin +=
+          (b.residents / maxRes) *
+          (def.taxPerMin ?? 0) *
+          (0.5 + 0.5 * b.satisfaction) *
+          getAmbienceTaxMultiplier(b.ambience);
       }
     } else if (def.produces) {
+      b.neighborBonus = getWorkshopBonus(world, b);
       if (def.consumes && b.inputBuffer < 1) {
         alerts.push('no_input');
       }
@@ -1176,7 +1193,8 @@ export function stepSimulation(world: WorldState, simDt: number): void {
       : null;
     const isFarm = b.type === 'wheat_farm' || b.type === 'vineyard';
     const effMultiplier = isFarm ? farmMultiplier : 1;
-    b.cycleProgress += (simDt * effMultiplier * staffingRatio) / def.cycleSeconds;
+    b.cycleProgress +=
+      (simDt * effMultiplier * staffingRatio * (1 + b.neighborBonus)) / def.cycleSeconds;
     if (b.cycleProgress >= 1) {
       b.cycleProgress -= 1;
       if (def.consumes) {
@@ -1467,5 +1485,9 @@ export function buildHudSnapshot(
       selectedBuilding && EXTRACTION_TYPES.has(selectedBuilding.type)
         ? getExtractionReserve(world, selectedBuilding)
         : null,
+    selectedAmbienceSources:
+      selectedBuilding && BUILDINGS[selectedBuilding.type].isHousing
+        ? getAmbienceSources(world, selectedBuilding)
+        : [],
   };
 }

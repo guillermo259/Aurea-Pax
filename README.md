@@ -26,7 +26,8 @@ Aurea Pax es un juego de construcción y logística en vista isométrica 2D. Con
 |---|---|
 | 🛣️ **Logística con carretas** | Carretas y ciudadanos recorren tus calzadas. Un taller sin calzada no recibe materia prima. |
 | 🌾 **Cadenas de producción** | Trigo → harina → pan, uva → vino, arcilla → cerámica, además de madera y piedra. |
-| 🏛️ **Una ciudad que crece** | Puedes ascender una Casa Plebeya a Insula Romana si tiene calzada, Fuente, Mercado y pan. |
+| 🏛️ **Una ciudad que crece** | Puedes ascender una Casa Plebeya a Insula Romana si tiene calzada, Fuente, Mercado, pan y Ambiente 0 o mayor. |
+| 🏘 **Vecindario** | Lo que rodea una casa le da Ambiente: cada punto mueve sus impuestos un 10 % (máximo 40 %). Los talleres rinden un 10 % más por cada vivienda cercana (máximo 30 %). |
 | 🔥 **Crisis que atender** | Incendios (apagar a mano cuesta 15 denarios, un Cuartel de Bomberos cercano lo hace solo por 5, y un fuego sin apagar destruye el edificio), escasez de pan prolongada que mata habitantes, calzadas cortadas y bancarrota. |
 | 🌦️ **Clima y día y noche** | La lluvia sube un 12 % el rendimiento de las granjas y el viento lo baja un 10 %. Un día dura 600 segundos de simulación. |
 | 🌫️ **Niebla de guerra** | No puedes construir en terreno inexplorado. Las calzadas y las Torres de Vigía despejan la niebla. |
@@ -50,7 +51,22 @@ flowchart LR
     E -->|ascenso| F[Insula Romana]
 ```
 
-El ascenso exige calzada, Fuente, Mercado y pan.
+El ascenso exige calzada, Fuente, Mercado, pan y Ambiente 0 o mayor.
+
+### 🏘 Vecindario
+
+| Edificio o terreno | Radio | Ambiente | Riesgo de fuego |
+|---|---|---|---|
+| Foro | 5 | +3 | |
+| Templo | 5 | +2 | |
+| Fuente, Mercado, Viñedo | 3 | +1 | |
+| Panadería | 3 | +1 | doble |
+| Molino, Lagar, Leñador, Pozo de Arcilla | 3 | −1 | |
+| Cantera | 4 | −2 | |
+| Alfarería | 4 | −2 | doble |
+| Agua o bosque | 3 | +1 | |
+
+Cada tipo cuenta una sola vez. Un edificio sin calzada o con el yacimiento agotado no afecta a sus vecinos.
 
 ## 🏆 Objetivos del Senado
 
@@ -59,7 +75,7 @@ El ascenso exige calzada, Fuente, Mercado y pan.
 | Pan en la mesa | Construye Granja de Trigo, Molino y Panadería, y conecta cada taller con calzada |
 | Primera cosecha | Siembra una Granja de Trigo y deja que madure |
 | 40 habitantes | Amplía Casas Plebeyas junto a calzada, Fuente y Mercado |
-| Una Insula de Cives | Asciende una Casa Plebeya con calzada, Fuente, Mercado y pan |
+| Una Insula de Cives | Asciende una Casa Plebeya con calzada, Fuente, Mercado, pan y Ambiente 0 o mayor |
 | Un Templo | Los Cives exigen un Templo o un Foro a menos de 9 casillas de su vivienda |
 | El Foro Romano | Construye el Foro y conéctalo a la calzada |
 | Explorar la isla | Despeja el 30 % del mapa |
@@ -131,6 +147,7 @@ src/
 ├── components/             # HUD, paneles y modales en React
 └── game/
     ├── simulation.ts       # Reglas y avance de la simulación
+    ├── neighborhood.ts     # Ambiente, ayuda de vecinos y riesgo de fuego
     ├── catalog.ts          # Edificios, bienes, costes y cadenas de producción
     ├── mapGen.ts           # Mapa generado a partir de una semilla
     ├── isoRenderer.ts      # Render isométrico en canvas 2D
@@ -139,7 +156,7 @@ src/
     ├── dayCycle.ts         # Ciclo de día y noche
     ├── weatherParticles.ts # Partículas de lluvia y viento
     ├── audio.ts            # Sonidos generados con Web Audio API
-    └── rules.test.ts       # Pruebas de reglas del juego
+    └── *.test.ts           # Pruebas de reglas del juego
 ```
 
 | Capa | Tecnología |
