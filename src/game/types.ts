@@ -32,6 +32,7 @@ export type BuildingType =
   | 'temple'
   | 'forum'
   | 'watchtower'
+  | 'port'
   | 'fire_station'
   | 'woodcutter'
   | 'stone_quarry'
@@ -77,6 +78,7 @@ export interface BuildingDef {
   maxResidents?: number;
   taxPerMin?: number;
   needsRoad: boolean;
+  requiresWater?: boolean;
   description: string;
   hotkey?: string;
 }
@@ -115,7 +117,8 @@ export type NotificationKind =
   | 'resource_shortage'
   | 'treasury_low'
   | 'road_disconnected'
-  | 'save_recovered';
+  | 'save_recovered'
+  | 'emperor';
 
 export type NotificationSeverity = 'critical' | 'warning';
 
@@ -238,6 +241,17 @@ export interface VictoryGoals {
   requiresPositiveIncome: boolean;
 }
 
+export interface EmperorRequest {
+  id: number;
+  resource: ResourceId;
+  amount: number;
+  delivered: number;
+  reward: number;
+  /** Seconds left once accepted. */
+  remainingSeconds: number;
+  status: 'offered' | 'active';
+}
+
 export interface WorldState {
   seed: number;
   width: number;
@@ -267,6 +281,13 @@ export interface WorldState {
   victoryAchieved: boolean;
   victoryDismissed: boolean;
   bankrupt: boolean;
+  /** Standing with the Emperor, 0..100. */
+  favor: number;
+  request: EmperorRequest | null;
+  /** Seconds of game time until the next offer, counted while there is a port. */
+  requestCooldown: number;
+  requestRngState: number;
+  nextRequestId: number;
   weather: WeatherState;
   dayTime: number; // 0..1 normalized (0 = 00:00, 0.5 = 12:00)
   fireRngState: number;
@@ -324,6 +345,12 @@ export interface HudSnapshot {
   selectedCart: Cart | null;
   selectedReserve: number | null;
   selectedAmbienceSources: AmbienceSource[];
+  favor: number;
+  request: EmperorRequest | null;
+  requestCooldown: number;
+  hasPort: boolean;
+  /** False when no road joins a Horreum to the port, so nothing can be shipped. */
+  portLinked: boolean;
 }
 
 export interface SavePayload {

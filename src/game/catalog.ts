@@ -27,6 +27,22 @@ export const RESOURCE_ORDER: ResourceId[] = [
   'pottery',
 ];
 
+export const FAVOR_START = 30;
+export const FAVOR_MAX = 100;
+export const FAVOR_REWARD = 10;
+export const FAVOR_FAIL_PENALTY = 15;
+export const FAVOR_REJECT_PENALTY = 5;
+export const REQUEST_SECONDS = 300;
+export const REQUEST_COOLDOWN_SECONDS = 180;
+export const FIRST_REQUEST_DELAY_SECONDS = 10;
+export const REQUEST_OPTIONS: Partial<Record<ResourceId, { amount: number; reward: number }>> = {
+  wood: { amount: 30, reward: 120 },
+  stone: { amount: 20, reward: 120 },
+  bread: { amount: 30, reward: 150 },
+  wine: { amount: 20, reward: 180 },
+  pottery: { amount: 20, reward: 180 },
+};
+
 export const WHEAT_HARVESTS_PER_SOWING = 15;
 /** Wheat the last harvest of a sowing keeps back as seed for the next one. */
 export const WHEAT_SEED_KEPT = 1;
@@ -82,6 +98,20 @@ export const BUILDINGS: Record<BuildingType, BuildingDef> = {
     needsRoad: true,
     description: 'Distribuye Pan, Vino y Cerámica a todas las viviendas en su radio.',
     hotkey: '3',
+  },
+  port: {
+    type: 'port',
+    name: 'Puerto',
+    latinSubtitle: 'Portus',
+    category: 'logistics',
+    size: 1,
+    costDenarii: 120,
+    costWood: 10,
+    costStone: 6,
+    upkeepPerMin: 4,
+    requiresWater: true,
+    needsRoad: true,
+    description: 'Desde aquí zarpan los encargos del Emperador. Debe construirse tocando el agua.',
   },
   house_liberti: {
     type: 'house_liberti',
@@ -372,7 +402,7 @@ export const BUILD_MENU_GROUPS: Array<{
   {
     category: 'logistics',
     label: 'Vías y Logística',
-    items: ['road', 'horreum', 'market'],
+    items: ['road', 'horreum', 'market', 'port'],
   },
   {
     category: 'civic',

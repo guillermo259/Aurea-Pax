@@ -1,4 +1,9 @@
-import { BUILDINGS, WHEAT_HARVESTS_PER_SOWING } from './catalog';
+import {
+  BUILDINGS,
+  FAVOR_START,
+  FIRST_REQUEST_DELAY_SECONDS,
+  WHEAT_HARVESTS_PER_SOWING,
+} from './catalog';
 import { PlacedBuilding, ResourceId, TerrainKind, Tile, WorldState } from './types';
 
 function mulberry32(seed: number): () => number {
@@ -437,6 +442,11 @@ export function createStarterWorld(seed = 11701): WorldState {
     victoryAchieved: false,
     victoryDismissed: false,
     bankrupt: false,
+    favor: FAVOR_START,
+    request: null,
+    requestCooldown: FIRST_REQUEST_DELAY_SECONDS,
+    requestRngState: (seed ^ 0x3c6ef372) >>> 0,
+    nextRequestId: 1,
     weather: {
       kind: 'clear',
       remainingSeconds: 16,

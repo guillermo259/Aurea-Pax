@@ -1,4 +1,15 @@
-import { BUILDINGS, MAX_BUILDINGS, RESOURCE_ORDER, WHEAT_HARVESTS_PER_SOWING } from './catalog';
+import {
+  BUILDINGS,
+  FAVOR_MAX,
+  FAVOR_START,
+  FIRST_REQUEST_DELAY_SECONDS,
+  MAX_BUILDINGS,
+  REQUEST_COOLDOWN_SECONDS,
+  REQUEST_OPTIONS,
+  REQUEST_SECONDS,
+  RESOURCE_ORDER,
+  WHEAT_HARVESTS_PER_SOWING,
+} from './catalog';
 import {
   defaultTileReserve,
   emptyResourceRecord,
@@ -10,6 +21,7 @@ import {
   BuildingType,
   Cart,
   Citizen,
+  EmperorRequest,
   PlacedBuilding,
   ResourceId,
   SavePayload,
@@ -365,6 +377,23 @@ function sanitizeCitizens(
   return citizens;
 }
 
+/** Amount and reward come from the catalogue so an edited save cannot inflate them. */
+function sanitizeRequest(value: unknown): EmperorRequest | null {
+  if (!isRecord(value) || typeof value.resource !== 'string') return null;
+  if (!Object.hasOwn(REQUEST_OPTIONS, value.resource)) return null;
+  const resource = value.resource as ResourceId;
+  const { amount, reward } = REQUEST_OPTIONS[resource]!;
+  return {
+    id: clampInt(value.id, 1, 1, MAX_COUNTER),
+    resource,
+    amount,
+    delivered: clampInt(value.delivered, 0, 0, amount - 1),
+    reward,
+    remainingSeconds: clampNumber(value.remainingSeconds, REQUEST_SECONDS, 0, REQUEST_SECONDS),
+    status: value.status === 'active' ? 'active' : 'offered',
+  };
+}
+
 export function serializeWorld(world: WorldState): SavePayload {
   const {
     _rateWindowTimer,
@@ -399,6 +428,7 @@ export function serializeWorld(world: WorldState): SavePayload {
       prodPerMin: { ...rest.prodPerMin },
       demandPerMin: { ...rest.demandPerMin },
       weather: { ...rest.weather },
+      request: rest.request ? { ...rest.request } : null,
     },
   };
 }
@@ -468,6 +498,7 @@ export function deserializeWorld(rawJson: string): WorldState {
   const carts = sanitizeCarts(raw.carts, width, height, buildings);
   const citizens = sanitizeCitizens(raw.citizens, width, height, buildings);
 
+  const request = sanitizeRequest(raw.request);
   const rawWeather = isRecord(raw.weather) ? raw.weather : {};
   const rawWeatherKind = rawWeather.kind as WeatherKind;
 
@@ -499,6 +530,13 @@ export function deserializeWorld(rawJson: string): WorldState {
     victoryAchieved: toBoolean(raw.victoryAchieved),
     victoryDismissed: toBoolean(raw.victoryDismissed),
     bankrupt: toBoolean(raw.bankrupt),
+    favor: clampNumber(raw.favor, FAVOR_START, 0, FAVOR_MAX),
+    request,
+    requestCooldown: clampNumber(
+      raw.requestCooldown, FIRST_REQUEST_DELAY_SECONDS, 0, REQUEST_COOLDOWN_SECONDS,
+    ),
+    requestRngState: clampInt(raw.requestRngState, (seed ^ 0x3c6ef372) >>> 0, 0, 0xffffffff),
+    nextRequestId: Math.max((request?.id ?? 0) + 1, clampInt(raw.nextRequestId, 1, 1, MAX_COUNTER)),
     weather: {
       kind: VALID_WEATHER.includes(rawWeatherKind) ? rawWeatherKind : 'clear',
       remainingSeconds: clampNumber(rawWeather.remainingSeconds, 16, 0, 600),

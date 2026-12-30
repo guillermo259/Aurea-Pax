@@ -305,6 +305,26 @@ function drawBuildingStructure(
       drawIsoBox(ctx, sx + 17, baseY + 37, 10, 5, 4, '#ac8857', '#70573d', '#8f704b');
       break;
     }
+    case 'port': {
+      // Jetty on piles, a customs shed and a moored merchant boat
+      drawPavedYard(ctx, sx, baseY + 4, 52, 26);
+      drawIsoBox(ctx, sx - 9, baseY + 4, 24, 12, 12, '#e1d2b4', '#b19d7e', '#cbb796', 'rgba(60,42,24,0.4)');
+      drawGableRoof(ctx, sx - 9, baseY + 4, 26, 13, 12, 7, '#b9532f', '#8f3d24');
+      drawIsoBox(ctx, sx + 12, baseY + 14, 24, 12, 3, '#a97448', '#6e4727', '#8d5e38', 'rgba(40,25,12,0.45)');
+      tracePolygon(ctx, sx + 6, baseY + 27, sx + 27, baseY + 20, sx + 22, baseY + 30, sx + 12, baseY + 33);
+      ctx.fillStyle = '#74492b';
+      ctx.fill();
+      ctx.strokeStyle = '#5a3b22';
+      ctx.lineWidth = 1.6;
+      ctx.beginPath();
+      ctx.moveTo(sx + 17, baseY + 27);
+      ctx.lineTo(sx + 17, baseY - 4);
+      ctx.stroke();
+      tracePolygon(ctx, sx + 18, baseY - 3, sx + 29, baseY + 12, sx + 18, baseY + 14);
+      ctx.fillStyle = '#f0e4c6';
+      ctx.fill();
+      break;
+    }
     case 'fountain': {
       drawPavedYard(ctx, sx, baseY + 4, 47, 23);
       drawIsoBox(ctx, sx, baseY + 6, 36, 18, 6, '#e6dbc2', '#a99b83', '#c5b498', '#5e56486b');
