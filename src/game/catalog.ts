@@ -28,7 +28,8 @@ export const RESOURCE_ORDER: ResourceId[] = [
 ];
 
 export const WHEAT_HARVESTS_PER_SOWING = 15;
-export const WHEAT_SOW_COST = 1;
+/** Wheat the last harvest of a sowing keeps back as seed for the next one. */
+export const WHEAT_SEED_KEPT = 1;
 
 export const VICTORY_GOALS: VictoryGoals = {
   targetPopulation: 150,
@@ -403,7 +404,7 @@ export const ALERT_HINTS: Record<string, string> = {
   no_pottery: 'El Mercado necesita Cerámica y no queda en el Horreum.',
   no_temple: 'Construye un Templo o un Foro cerca de la Insula.',
   depleted: 'Yacimiento agotado: busca otro bosque, cantera o veta y prolonga la calzada.',
-  needs_seed: 'Campo en barbecho: siémbralo de nuevo desde el inspector con 1 Trigo.',
+  needs_seed: 'Campo en barbecho: siémbralo de nuevo desde el inspector. La granja guarda su propia semilla.',
 };
 
 export const ALERT_LABELS: Record<string, string> = {

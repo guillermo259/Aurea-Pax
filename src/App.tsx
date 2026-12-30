@@ -10,7 +10,7 @@ import { PauseModal } from './components/PauseModal';
 import { TitleOverlay } from './components/TitleOverlay';
 import { ToastStack } from './components/ToastStack';
 import { romanAudio } from './game/audio';
-import { BUILDINGS, BUILD_MENU_GROUPS, WHEAT_SOW_COST } from './game/catalog';
+import { BUILDINGS, BUILD_MENU_GROUPS } from './game/catalog';
 import { normalizeDayTime } from './game/dayCycle';
 import {
   CameraState,
@@ -1078,17 +1078,6 @@ export default function App() {
     if (sowWheatFarm(worldRef.current, id)) {
       romanAudio.playBuild(false);
       syncHudNow();
-    } else {
-      pushToasts([
-        {
-          kind: 'resource_shortage',
-          severity: 'warning',
-          title: 'Sin trigo para sembrar',
-          message: `Necesitas ${WHEAT_SOW_COST} Trigo en el Horreum para volver a sembrar el campo.`,
-          dedupeKey: 'sow_no_wheat',
-          durationMs: 4000,
-        },
-      ]);
     }
   };
 

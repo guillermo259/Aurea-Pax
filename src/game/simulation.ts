@@ -6,7 +6,7 @@ import {
   RESOURCE_ORDER,
   VICTORY_GOALS,
   WHEAT_HARVESTS_PER_SOWING,
-  WHEAT_SOW_COST,
+  WHEAT_SEED_KEPT,
 } from './catalog';
 import { DAY_CYCLE_SECONDS, normalizeDayTime } from './dayCycle';
 import {
@@ -163,8 +163,9 @@ export function hasFireBrigadeCoverage(
 }
 
 /** Lets a nearby fire station put out the fire once its crew has had time to arrive. */
-function sendFireBrigade(world: WorldState, b: PlacedBuilding): boolean {
-  if (b.onFireTimer > FIRE_DURATION - FIRE_BRIGADE_DELAY) return false;
+function sendFireBrigade(world: WorldState, b: PlacedBuilding, burnRate: number): boolean {
+  // The delay is real time, so a slower fire has burned less when the crew arrives.
+  if (b.onFireTimer > FIRE_DURATION - FIRE_BRIGADE_DELAY * burnRate) return false;
   if (world.denarii < FIRE_BRIGADE_COST || !hasFireBrigadeCoverage(world.buildings, b)) return false;
   world.denarii -= FIRE_BRIGADE_COST;
   b.onFireTimer = 0;
@@ -195,12 +196,12 @@ function advanceFires(world: WorldState, simDt: number): void {
   for (const b of world.buildings) {
     if (b.onFireTimer <= 0) continue;
     anyBurning = true;
-    if (sendFireBrigade(world, b)) continue;
     const nearFountain = fountains.some(
       (f) => distanceBetweenBuildings(b, f) <= (BUILDINGS.fountain.serviceRadius ?? 6),
     );
-    const coolRate = nearFountain ? 2.0 : 1.0;
-    b.onFireTimer = Math.max(0, b.onFireTimer - simDt * coolRate);
+    const burnRate = nearFountain ? FOUNTAIN_BURN_RATE : 1;
+    if (sendFireBrigade(world, b, burnRate)) continue;
+    b.onFireTimer = Math.max(0, b.onFireTimer - simDt * burnRate);
     if (b.onFireTimer <= 0) burned.push(b);
   }
 
@@ -262,8 +263,10 @@ export const EXTINGUISH_COST = 15;
 export const FIRE_BRIGADE_COST = 5;
 /** Seconds a fire lasts before it destroys the building. */
 const FIRE_DURATION = 24;
-/** Burn time that passes before a fire station crew arrives. */
+/** Seconds that pass before a fire station crew arrives. */
 const FIRE_BRIGADE_DELAY = 4;
+/** A fire next to a working fountain burns at this share of its normal speed. */
+const FOUNTAIN_BURN_RATE = 0.5;
 
 const EXTRACTION_TYPES = new Set<BuildingType>(['woodcutter', 'stone_quarry', 'clay_pit']);
 
@@ -496,10 +499,7 @@ export function demolishAt(world: WorldState, x: number, y: number): boolean {
 export function sowWheatFarm(world: WorldState, buildingId: number): boolean {
   const b = world.buildings.find((item) => item.id === buildingId);
   if (!b || b.type !== 'wheat_farm' || b.sown) return false;
-  if (world.stock.wheat < WHEAT_SOW_COST) return false;
 
-  world.stock.wheat -= WHEAT_SOW_COST;
-  world._consumedInWindow.wheat += WHEAT_SOW_COST;
   b.sown = true;
   b.harvestsLeft = WHEAT_HARVESTS_PER_SOWING;
   b.cycleProgress = 0;
@@ -1094,15 +1094,25 @@ function spawnAndAdvanceCitizens(world: WorldState, simDt: number): void {
   world.citizens = remaining;
 }
 
+/** True while every waypoint between the two buildings is still a road tile. */
+function isRouteIntact(world: WorldState, path: Array<{ x: number; y: number }>): boolean {
+  return (
+    path.length >= 3 &&
+    path.slice(1, -1).every((p) => world.tiles[getTileIndex(p.x, p.y, world.width)]?.isRoad)
+  );
+}
+
 /**
- * Replans every cart and citizen after the road network changed. Movers that can
- * no longer reach their destination are removed instead of crossing missing roads.
+ * Checks every cart and citizen after the road network changed. Those on an
+ * intact route carry on from where they are. The rest are replanned from the
+ * start of their leg, or removed if they can no longer reach their destination.
  */
 export function rerouteLogistics(world: WorldState): void {
   world.carts = world.carts.filter((cart) => {
     const owner = world.buildings.find((b) => b.id === cart.ownerBuildingId);
     const target = world.buildings.find((b) => b.id === cart.targetBuildingId);
     if (!owner || !target) return false;
+    if (isRouteIntact(world, cart.path)) return true;
     const delivering = cart.state === 'delivering';
     const path = findRoadPathBetweenBuildings(
       world,
@@ -1122,6 +1132,7 @@ export function rerouteLogistics(world: WorldState): void {
     const origin = world.buildings.find((b) => b.id === citizen.originBuildingId);
     const target = world.buildings.find((b) => b.id === citizen.targetBuildingId);
     if (!origin || !target) return false;
+    if (isRouteIntact(world, citizen.path)) return true;
     const going = citizen.state === 'to_target';
     const path = findRoadPathBetweenBuildings(
       world,
@@ -1172,7 +1183,9 @@ export function stepSimulation(world: WorldState, simDt: number): void {
         b.inputBuffer -= 1;
         world._consumedInWindow[def.consumes] += 1;
       }
-      const produced = def.batchOutput ?? 1;
+      const isLastHarvest =
+        b.type === 'wheat_farm' && (b.harvestsLeft ?? WHEAT_HARVESTS_PER_SOWING) <= 1;
+      const produced = (def.batchOutput ?? 1) - (isLastHarvest ? WHEAT_SEED_KEPT : 0);
       b.outputBuffer = Math.min(8, b.outputBuffer + produced);
       world._producedInWindow[def.produces] += produced;
 

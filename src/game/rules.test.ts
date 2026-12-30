@@ -24,6 +24,7 @@ import {
   getStaffingRatio,
   placeBuilding,
   recomputeStaticStatuses,
+  rerouteLogistics,
   sowWheatFarm,
   stepSimulation,
   upgradeHouse,
@@ -663,7 +664,7 @@ test('extraction sites are finite and leave barren ground when exhausted', () =>
   assert.match(rebuild.reason ?? '', /bosque/i);
 });
 
-test('wheat fields go fallow after a sowing and require seed to replant', () => {
+test('wheat fields go fallow after a sowing and can be replanted with an empty Horreum', () => {
   const world = createStarterWorld(11701);
   recomputeStaticStatuses(world);
   world.denarii = 2000;
@@ -694,13 +695,26 @@ test('wheat fields go fallow after a sowing and require seed to replant', () => 
   assert.equal(field.harvestsLeft, 0);
   assert.ok(field.alerts.includes('needs_seed'));
 
+  // The farm keeps its own seed, so an empty Horreum never blocks re-sowing.
   world.stock.wheat = 0;
-  assert.equal(sowWheatFarm(world, field.id), false);
-  world.stock.wheat = 5;
   assert.equal(sowWheatFarm(world, field.id), true);
   assert.equal(field.sown, true);
   assert.equal(field.harvestsLeft, WHEAT_HARVESTS_PER_SOWING);
-  assert.equal(world.stock.wheat, 4, 'Re-sowing consumes one wheat as seed');
+  assert.equal(world.stock.wheat, 0);
+});
+
+test('the last harvest of a sowing keeps one wheat back as seed', () => {
+  const world = createStarterWorld(11701);
+  recomputeStaticStatuses(world);
+  world.tiles[getTileIndex(19, 20, world.width)].terrain = 'fertile';
+  const field = placeBuilding(world, 'wheat_farm', 19, 20).building!;
+  field.harvestsLeft = 1;
+  field.cycleProgress = 0.999;
+
+  stepSimulation(world, 0.1);
+
+  assert.equal(field.sown, false);
+  assert.equal(field.outputBuffer, BUILDINGS.wheat_farm.batchOutput! - 1);
 });
 
 test('legacy saves migrate to fog around their developed area', () => {
@@ -851,4 +865,54 @@ test('the starter woodcutter stands on timber for any seed', () => {
     assert.ok(woodcutter, `seed ${seed} has no woodcutter`);
     assert.ok((getExtractionReserve(world, woodcutter) ?? 0) > 0, `seed ${seed} starts with no timber`);
   }
+});
+
+test('a nearby fountain slows a fire down instead of speeding it up', () => {
+  const burn = (withFountain: boolean, seconds: number) => {
+    const world = createStarterWorld(11701);
+    if (!withFountain) world.buildings = world.buildings.filter((b) => b.type !== 'fountain');
+    recomputeStaticStatuses(world);
+    const house = world.buildings.find((b) => b.type === 'house_liberti')!;
+    house.onFireTimer = 24;
+    for (let i = 0; i < seconds * 2; i++) stepSimulation(world, 0.5);
+    return world.buildings.some((b) => b.id === house.id);
+  };
+
+  assert.equal(burn(false, 25), false, 'Without water the house is lost after 24 s');
+  assert.equal(burn(true, 25), true, 'Water buys the player more time');
+  assert.equal(burn(true, 49), false, 'A fountain alone does not put the fire out');
+});
+
+test('a fountain does not delay the fire brigade', () => {
+  const { world, target, station } = burningWorkshopWithStation();
+  const fountain = world.buildings.find((b) => b.type === 'fountain')!;
+  fountain.x = station.x;
+  fountain.y = station.y;
+  fountain.roadConnected = true;
+  target.onFireTimer = 24;
+  for (let i = 0; i < 10; i++) stepSimulation(world, 0.5);
+  assert.equal(target.onFireTimer, 0, 'The crew arrives after 4 s, fountain or not');
+});
+
+test('building a road elsewhere leaves carts and citizens where they are', () => {
+  const world = createStarterWorld(11701);
+  recomputeStaticStatuses(world);
+  for (let i = 0; i < 20; i++) stepSimulation(world, 0.1);
+  assert.ok(world.carts.length > 0 && world.citizens.length > 0);
+  const snapshot = (w: typeof world) =>
+    [...w.carts, ...w.citizens].map((m) => [m.worldX, m.worldY, m.segmentIndex, m.segmentProgress]);
+  const before = snapshot(world);
+
+  assert.equal(placeBuilding(world, 'road', 14, 24).ok, true);
+  rerouteLogistics(world);
+  assert.deepEqual(snapshot(world), before);
+
+  const loaded = deserializeWorld(JSON.stringify(serializeWorld(world)));
+  rerouteLogistics(loaded);
+  assert.deepEqual(snapshot(loaded), before, 'Loading a save must not rewind deliveries');
+
+  // A route that no longer runs over roads is still planned again.
+  world.carts[0].path = [world.carts[0].path[0], { x: 1, y: 1 }, world.carts[0].path.at(-1)!];
+  rerouteLogistics(world);
+  assert.ok(world.carts[0].path.every((p) => p.x !== 1 || p.y !== 1));
 });
