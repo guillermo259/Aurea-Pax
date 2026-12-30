@@ -27,6 +27,28 @@ export const RESOURCE_ORDER: ResourceId[] = [
   'pottery',
 ];
 
+export const FAVOR_START = 30;
+export const FAVOR_MAX = 100;
+export const FAVOR_REWARD = 10;
+export const FAVOR_FAIL_PENALTY = 15;
+export const FAVOR_REJECT_PENALTY = 5;
+/** Favor needed for the Arch and for the Senate's laurel. */
+export const FAVOR_ARCH = 50;
+export const FAVOR_HONOUR = 75;
+export const FAVOR_DISGRACE = 10;
+/** Share of taxes gained at FAVOR_HONOUR or lost below FAVOR_DISGRACE. */
+export const FAVOR_TAX_CHANGE = 0.1;
+export const REQUEST_SECONDS = 300;
+export const REQUEST_COOLDOWN_SECONDS = 180;
+export const FIRST_REQUEST_DELAY_SECONDS = 10;
+export const REQUEST_OPTIONS: Partial<Record<ResourceId, { amount: number; reward: number }>> = {
+  wood: { amount: 30, reward: 120 },
+  stone: { amount: 20, reward: 120 },
+  bread: { amount: 30, reward: 150 },
+  wine: { amount: 20, reward: 180 },
+  pottery: { amount: 20, reward: 180 },
+};
+
 export const WHEAT_HARVESTS_PER_SOWING = 15;
 /** Wheat the last harvest of a sowing keeps back as seed for the next one. */
 export const WHEAT_SEED_KEPT = 1;
@@ -36,6 +58,7 @@ export const VICTORY_GOALS: VictoryGoals = {
   targetCives: 60,
   requiresForum: true,
   requiresPositiveIncome: true,
+  targetFavor: FAVOR_ARCH,
 };
 
 export const BUILDINGS: Record<BuildingType, BuildingDef> = {
@@ -82,6 +105,20 @@ export const BUILDINGS: Record<BuildingType, BuildingDef> = {
     needsRoad: true,
     description: 'Distribuye Pan, Vino y Cerámica a todas las viviendas en su radio.',
     hotkey: '3',
+  },
+  port: {
+    type: 'port',
+    name: 'Puerto',
+    latinSubtitle: 'Portus',
+    category: 'logistics',
+    size: 1,
+    costDenarii: 120,
+    costWood: 10,
+    costStone: 6,
+    upkeepPerMin: 4,
+    requiresWater: true,
+    needsRoad: true,
+    description: 'Desde aquí zarpan los encargos del Emperador. Debe construirse tocando el agua.',
   },
   house_liberti: {
     type: 'house_liberti',
@@ -192,6 +229,20 @@ export const BUILDINGS: Record<BuildingType, BuildingDef> = {
     needsRoad: true,
     description:
       'Los Vigiles apagan solos los incendios cercanos por menos denarios que una brigada manual.',
+  },
+  triumphal_arch: {
+    type: 'triumphal_arch',
+    name: 'Arco de Triunfo',
+    latinSubtitle: 'Arcus Triumphalis',
+    category: 'civic',
+    size: 1,
+    costDenarii: 150,
+    costWood: 6,
+    costStone: 12,
+    upkeepPerMin: 4,
+    requiresFavor: FAVOR_ARCH,
+    needsRoad: true,
+    description: 'Celebra el favor del Emperador y embellece el vecindario. Requiere 50 de favor.',
   },
   wheat_farm: {
     type: 'wheat_farm',
@@ -372,12 +423,12 @@ export const BUILD_MENU_GROUPS: Array<{
   {
     category: 'logistics',
     label: 'Vías y Logística',
-    items: ['road', 'horreum', 'market'],
+    items: ['road', 'horreum', 'market', 'port'],
   },
   {
     category: 'civic',
     label: 'Vivienda y Civismo',
-    items: ['house_liberti', 'fountain', 'temple', 'forum', 'watchtower', 'fire_station'],
+    items: ['house_liberti', 'fountain', 'temple', 'forum', 'watchtower', 'fire_station', 'triumphal_arch'],
   },
   {
     category: 'food',
@@ -404,6 +455,7 @@ export interface NeighborEffect {
 export const NEIGHBOR_EFFECTS: Partial<Record<BuildingType, NeighborEffect>> = {
   forum: { radius: 5, ambience: 3 },
   temple: { radius: 5, ambience: 2 },
+  triumphal_arch: { radius: 4, ambience: 3 },
   fountain: { radius: 3, ambience: 1 },
   market: { radius: 3, ambience: 1 },
   vineyard: { radius: 3, ambience: 1 },

@@ -1,6 +1,7 @@
 import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { BalanceLedgerModal } from './components/BalanceLedgerModal';
 import { ConfirmModal } from './components/ConfirmModal';
+import { EmperorCard } from './components/EmperorCard';
 import { GameHud } from './components/GameHud';
 import { GuideModal, type GuideSection } from './components/GuideModal';
 import { InspectorPanel } from './components/InspectorPanel';
@@ -12,6 +13,7 @@ import { ToastStack } from './components/ToastStack';
 import { romanAudio } from './game/audio';
 import { BUILDINGS, BUILD_MENU_GROUPS } from './game/catalog';
 import { normalizeDayTime } from './game/dayCycle';
+import { acceptRequest, rejectRequest } from './game/emperor';
 import {
   CameraState,
   findCartNearScreenPoint,
@@ -1154,6 +1156,22 @@ export default function App() {
         >
           {phase === 'playing' && !ledgerOpen && !objectivesOpen && (
             <>
+              <EmperorCard
+                hud={hud}
+                onAccept={() => {
+                  if (acceptRequest(worldRef.current)) {
+                    romanAudio.playClick();
+                    syncHudNow();
+                  }
+                }}
+                onReject={() => {
+                  if (rejectRequest(worldRef.current)) {
+                    romanAudio.playClick();
+                    syncHudNow();
+                  }
+                }}
+              />
+
               <ToastStack
                 toasts={toasts}
                 onDismiss={dismissToast}

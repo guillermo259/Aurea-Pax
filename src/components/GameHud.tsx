@@ -9,6 +9,7 @@ import {
   CloudRainIcon,
   Coins01Icon,
   CourtHouseIcon,
+  CrownIcon,
   Cursor01Icon,
   FastForwardIcon,
   FloppyDiskIcon,
@@ -246,6 +247,12 @@ export const GameHud: React.FC<GameHudProps> = ({
                 className={hud.hasForum ? 'text-[#89c983]' : 'text-[#b9aa94]'}
                 aria-hidden="true"
               />
+            </span>
+            <span className="flex items-center gap-1" title="Favor del Emperador / objetivo">
+              <HugeIcon icon={CrownIcon} size={14} className="text-[#d8b46c]" aria-hidden="true" />
+              <span className="font-mono-num">
+                {hud.favor}/{VICTORY_GOALS.targetFavor}
+              </span>
             </span>
             <span
               className={`flex items-center gap-1 ${

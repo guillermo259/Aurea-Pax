@@ -121,6 +121,7 @@ export function TitleOverlay({ hasSavedGame, notice, initialSeed, onStartNew, on
         <span className="desktop-hint"><Mouse size={16} /> Rueda para acercar</span>
         <span className="desktop-hint"><kbd>Esc</kbd> Pausa</span>
         <span className="touch-hint"><Move size={16} /> Arrastra para explorar el mapa</span>
+        <span className="title-version">v{__APP_VERSION__}</span>
       </footer>
     </section>
   );

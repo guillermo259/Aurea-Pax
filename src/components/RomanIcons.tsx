@@ -160,6 +160,21 @@ export function BuildingIcon({ type, className = 'w-6 h-6' }: { type: BuildingTy
           <circle cx="12" cy="8.5" r="1.7" fill="#f2c14e" />
         </>
       )}
+      {type === 'triumphal_arch' && (
+        <>
+          <path d="M4 21 V7 H20 V21 H15 V15 C15 11, 9 11, 9 15 V21 Z" fill="#efe6d3" stroke="#2a2016" strokeWidth="1.3" />
+          <rect x="3" y="5" width="18" height="3" fill="#d4a347" stroke="#2a2016" strokeWidth="1" />
+          <circle cx="12" cy="3" r="1.8" fill="#dfb144" />
+        </>
+      )}
+      {type === 'port' && (
+        <>
+          <path d="M3 18 Q6 16 9 18 T15 18 T21 18 V21 H3 Z" fill="#3da4bd" />
+          <path d="M5 13 H19 L16 18 H8 Z" fill="#8d5e38" stroke="#2a2016" strokeWidth="1.2" />
+          <line x1="12" y1="13" x2="12" y2="4" stroke="#2a2016" strokeWidth="1.3" />
+          <polygon points="13,4 19,11 13,11" fill="#f3ebd8" stroke="#2a2016" strokeWidth="1" />
+        </>
+      )}
       {type === 'wheat_farm' && (
         <>
           <rect x="4" y="14" width="16" height="6" rx="1" fill="#cfa238" stroke="#2a2016" strokeWidth="1.2" />

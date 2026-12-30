@@ -603,6 +603,7 @@ test('victory requirements can be relaxed for sandbox and custom scenarios', () 
     VICTORY_GOALS.targetCives = 0;
     VICTORY_GOALS.requiresForum = false;
     VICTORY_GOALS.requiresPositiveIncome = false;
+    VICTORY_GOALS.targetFavor = 0;
 
     const relaxed = createStarterWorld(11701);
     recomputeStaticStatuses(relaxed);

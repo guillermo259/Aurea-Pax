@@ -1,5 +1,5 @@
 import React from 'react';
-import { AlertTriangle, Coins, Flame, MapPin, RouteOff, ShieldCheck, X } from 'lucide-react';
+import { AlertTriangle, Coins, Flame, Landmark, MapPin, RouteOff, ShieldCheck, X } from 'lucide-react';
 import { ToastNotification } from '../game/types';
 
 interface ToastStackProps {
@@ -30,7 +30,9 @@ export const ToastStack: React.FC<ToastStackProps> = ({ toasts, onDismiss, onFoc
                   ? RouteOff
                   : toast.kind === 'save_recovered'
                     ? ShieldCheck
-                    : AlertTriangle;
+                    : toast.kind === 'emperor'
+                      ? Landmark
+                      : AlertTriangle;
 
           return (
             <div

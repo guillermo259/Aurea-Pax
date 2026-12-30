@@ -193,6 +193,7 @@
 .title-controls svg { color: #e6c483; }
 .title-controls kbd { color: #f2dfb9; border: 1px solid #fff1ca55; padding: .13rem .35rem; border-radius: 3px; }
 .title-controls .touch-hint { display: none; }
+.title-controls .title-version { margin-left: auto; font-variant-numeric: tabular-nums; }
 .roman-modal {
   margin: auto;
   max-width: min(var(--container-3xl), calc(100vw - 2rem));

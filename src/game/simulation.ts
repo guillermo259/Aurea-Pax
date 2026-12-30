@@ -24,6 +24,8 @@ import {
   getWorkshopBonus,
   hasFireRiskNearby,
 } from './neighborhood';
+import { advanceRequests, deliverToPort, getFavorTaxMultiplier, getPort } from './emperor';
+import { queueNotification } from './notifications';
 import { findRoadPathBetweenBuildings, getBuildingCenter, getBuildingRoadEntries } from './pathfinding';
 import {
   AlertReason,
@@ -33,7 +35,6 @@ import {
   Citizen,
   CitizenRole,
   HudSnapshot,
-  PendingGameNotification,
   PlacedBuilding,
   ProductionBalanceRow,
   ResourceId,
@@ -94,23 +95,6 @@ const FIRE_SUSCEPTIBLE_TYPES = new Set<BuildingType>([
 export const STARVATION_GRACE_SECONDS = 12;
 /** Residents lost per second, per starving household, once the grace period ends. */
 export const STARVATION_DEATH_RATE = 0.35;
-
-export function queueNotification(
-  world: WorldState,
-  notif: PendingGameNotification,
-  cooldownSec = 20,
-): boolean {
-  const lastAt = world._notificationCooldowns[notif.dedupeKey];
-  if (lastAt !== undefined && world.elapsedSeconds < lastAt + cooldownSec) {
-    return false;
-  }
-  world._notificationCooldowns[notif.dedupeKey] = world.elapsedSeconds;
-  world.pendingNotifications.push(notif);
-  if (world.pendingNotifications.length > 12) {
-    world.pendingNotifications.shift();
-  }
-  return true;
-}
 
 export function extinguishFire(world: WorldState, buildingId: number): boolean {
   const b = world.buildings.find((item) => item.id === buildingId);
@@ -322,6 +306,24 @@ export interface PlacementCheckResult {
   reason?: string;
 }
 
+function touchesWater(world: WorldState, x: number, y: number, size: number): boolean {
+  for (let dy = 0; dy < size; dy++) {
+    for (let dx = 0; dx < size; dx++) {
+      const neighbors = [[1, 0], [-1, 0], [0, 1], [0, -1]];
+      const wet = neighbors.some(([nx, ny]) => {
+        const tx = x + dx + nx;
+        const ty = y + dy + ny;
+        return (
+          inBounds(tx, ty, world.width, world.height) &&
+          world.tiles[getTileIndex(tx, ty, world.width)].terrain === 'water'
+        );
+      });
+      if (wet) return true;
+    }
+  }
+  return false;
+}
+
 export function canPlaceBuilding(
   world: WorldState,
   type: BuildingType,
@@ -361,6 +363,13 @@ export function canPlaceBuilding(
         };
       }
     }
+  }
+
+  if (def.requiresFavor !== undefined && world.favor < def.requiresFavor) {
+    return { ok: false, reason: `Requiere ${def.requiresFavor} de favor del Emperador` };
+  }
+  if (def.requiresWater && !touchesWater(world, x, y, def.size)) {
+    return { ok: false, reason: 'Debe construirse tocando el agua' };
   }
 
   if (world.denarii < def.costDenarii) {
@@ -728,9 +737,9 @@ export function recomputeStaticStatuses(world: WorldState): void {
   world.populationLiberti = popLiberti;
   world.populationCives = popCives;
   world.totalPopulation = popLiberti + popCives;
-  world.taxPerMin = taxPerMin;
+  world.taxPerMin = taxPerMin * getFavorTaxMultiplier(world.favor);
   world.upkeepPerMin = upkeepPerMin;
-  world.netDenariiPerMin = taxPerMin - upkeepPerMin;
+  world.netDenariiPerMin = world.taxPerMin - upkeepPerMin;
 
   const forumGoalMet = !VICTORY_GOALS.requiresForum || hasForum;
   const incomeGoalMet = !VICTORY_GOALS.requiresPositiveIncome || world.netDenariiPerMin > 0;
@@ -739,7 +748,8 @@ export function recomputeStaticStatuses(world: WorldState): void {
     world.totalPopulation >= VICTORY_GOALS.targetPopulation &&
     world.populationCives >= VICTORY_GOALS.targetCives &&
     forumGoalMet &&
-    incomeGoalMet
+    incomeGoalMet &&
+    world.favor >= VICTORY_GOALS.targetFavor
   ) {
     world.victoryAchieved = true;
   }
@@ -864,12 +874,39 @@ function dispatchProducerCarts(world: WorldState): void {
   }
 }
 
+/** Units the next cart should take to the port; 0 when there is nothing to send. */
+function getPortShipmentAmount(world: WorldState, markets: PlacedBuilding[]): number {
+  const request = world.request;
+  if (request?.status !== 'active') return 0;
+  const { resource } = request;
+
+  let available = Math.floor(world.stock[resource]);
+  if (CONSUMER_GOODS.includes(resource)) {
+    for (const m of markets) {
+      const current = (m.marketStock[resource] ?? 0) + countIncomingForTarget(world, m.id, resource);
+      available -= Math.ceil(Math.max(0, 10 - current));
+    }
+  }
+  const onTheWay = world.carts.reduce(
+    (sum, c) =>
+      c.state === 'delivering' &&
+      c.cargo === resource &&
+      world.buildings.some((b) => b.id === c.targetBuildingId && b.type === 'port')
+        ? sum + c.amount
+        : sum,
+    0,
+  );
+  return Math.max(0, Math.min(2, available, request.amount - request.delivered - onTheWay));
+}
+
 function dispatchHorreumCarts(world: WorldState): void {
   const horreums = world.buildings.filter((b) => b.type === 'horreum' && b.roadConnected);
   const markets = world.buildings.filter((b) => b.type === 'market' && b.roadConnected);
   const processors = world.buildings.filter(
     (b) => BUILDINGS[b.type].consumes !== undefined && b.roadConnected,
   );
+
+  const port = getPort(world);
 
   for (const h of horreums) {
     const activeOwned = world.carts.filter((c) => c.ownerBuildingId === h.id).length;
@@ -898,7 +935,25 @@ function dispatchHorreumCarts(world: WorldState): void {
       }
     }
 
-    // 2. Supply processors needing raw inputs stored in Horreum
+    // 2. Ship the Emperor's request with what the markets do not need. At most two
+    // of the three carts, so workshops are never starved by a shipment.
+    if (slotsLeft > 0 && port) {
+      const shipping = world.carts.filter(
+        (c) => c.ownerBuildingId === h.id && c.targetBuildingId === port.id,
+      ).length;
+      const amount = getPortShipmentAmount(world, markets);
+      if (shipping < 2 && amount > 0) {
+        const path = findRoadPathBetweenBuildings(world, h, port);
+        if (path) {
+          const resource = world.request!.resource;
+          world.stock[resource] -= amount;
+          spawnCart(world, h, port, resource, amount, path);
+          slotsLeft -= 1;
+        }
+      }
+    }
+
+    // 3. Supply processors needing raw inputs stored in Horreum
     for (const proc of processors) {
       if (slotsLeft <= 0) break;
       const inputRes = BUILDINGS[proc.type].consumes;
@@ -940,6 +995,8 @@ function advanceCarts(world: WorldState, simDt: number): void {
               );
             } else if (target.type === 'horreum') {
               world.stock[cart.cargo] += cart.amount;
+            } else if (target.type === 'port') {
+              deliverToPort(world, cart.cargo, cart.amount);
             }
             world.totalCartsDelivered += 1;
           }
@@ -1173,6 +1230,7 @@ export function stepSimulation(world: WorldState, simDt: number): void {
   world.dayTime = normalizeDayTime(world.dayTime + simDt / DAY_CYCLE_SECONDS);
   advanceWeather(world, simDt);
   advanceFires(world, simDt);
+  advanceRequests(world, simDt);
   const farmMultiplier = getFarmEfficiencyMultiplier(world.weather.kind);
   const staffingRatio = getStaffingRatio(world);
   world._logisticsTimer += simDt;
@@ -1424,6 +1482,13 @@ export function buildHudSnapshot(
   });
 
   const alerts: AlertSummary[] = [];
+  const port = getPort(world);
+  const portLinked = Boolean(
+    port &&
+      world.buildings.some(
+        (b) => b.type === 'horreum' && findRoadPathBetweenBuildings(world, b, port),
+      ),
+  );
   let hasForum = false;
   let readyUpgradeCount = 0;
 
@@ -1489,5 +1554,10 @@ export function buildHudSnapshot(
       selectedBuilding && BUILDINGS[selectedBuilding.type].isHousing
         ? getAmbienceSources(world, selectedBuilding)
         : [],
+    favor: world.favor,
+    request: world.request ? { ...world.request } : null,
+    requestCooldown: Math.ceil(world.requestCooldown),
+    hasPort: port !== null,
+    portLinked,
   };
 }
