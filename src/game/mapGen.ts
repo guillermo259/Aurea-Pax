@@ -143,6 +143,8 @@ export function createBuildingRecord(
     hasWine: false,
     hasPottery: false,
     upgradeReady: false,
+    ambience: 0,
+    neighborBonus: 0,
     onFireTimer: 0,
     starvationTimer: 0,
     alerts: [],

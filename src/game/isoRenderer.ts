@@ -1,8 +1,9 @@
-import { BUILDINGS, RESOURCE_META } from './catalog';
+import { BUILDINGS, NEIGHBOR_EFFECTS, RESOURCE_META } from './catalog';
 import { getDaylightColorFilter } from './dayCycle';
 import { drawIsoDiamond, fillEllipse, gridToIso, TILE_H, TILE_W, tracePolygon } from './isoDrawing';
 import { adjacentTile, drawRoadTile, drawTerrainTile, TILE_EDGES } from './isoTerrain';
 import { getTileIndex, inBounds } from './mapGen';
+import { getHousesAffectedBy } from './neighborhood';
 import { getBuildingCenter } from './pathfinding';
 import { canPlaceBuilding } from './simulation';
 import { BuildingType, Cart, Citizen, PlacedBuilding, Tile, ToolMode, WorldState } from './types';
@@ -800,6 +801,37 @@ function drawServiceRadiusOverlay(
   ctx.restore();
 }
 
+/** Outlines each affected house and labels it with the ambience it would gain or lose. */
+function drawNeighborMarks(
+  ctx: CanvasRenderingContext2D,
+  world: WorldState,
+  type: BuildingType,
+  gx: number,
+  gy: number,
+): void {
+  const points = NEIGHBOR_EFFECTS[type]?.ambience;
+  if (!points) return;
+  const label = points > 0 ? `+${points}` : `\u2212${-points}`;
+  const color = points > 0 ? '#8ef0a8' : '#ff8a80';
+  ctx.save();
+  ctx.font = 'bold 12px system-ui, sans-serif';
+  ctx.textAlign = 'center';
+  ctx.textBaseline = 'middle';
+  for (const house of getHousesAffectedBy(world, type, gx, gy)) {
+    const iso = gridToIso(house.x, house.y);
+    const y = iso.y - world.tiles[getTileIndex(house.x, house.y, world.width)].elevation * 5;
+    drawIsoDiamond(ctx, iso.x, y);
+    ctx.strokeStyle = color;
+    ctx.lineWidth = 2;
+    ctx.stroke();
+    ctx.fillStyle = 'rgba(25, 21, 17, 0.92)';
+    ctx.fillRect(iso.x - 13, y - 30, 26, 16);
+    ctx.fillStyle = color;
+    ctx.fillText(label, iso.x, y - 22);
+  }
+  ctx.restore();
+}
+
 interface LayerCache {
   canvas: HTMLCanvasElement;
   scale: number;
@@ -1089,7 +1121,8 @@ export function renderWorld(
   // 2. Service radius overlay for selected building or active build tool
   if (toolMode.kind === 'build') {
     const def = BUILDINGS[toolMode.buildingType];
-    const radius = def.revealRadius ?? def.serviceRadius;
+    const radius =
+      def.revealRadius ?? def.serviceRadius ?? NEIGHBOR_EFFECTS[toolMode.buildingType]?.radius;
     if (radius && hoverTile) {
       const cx = hoverTile.gx + (def.size - 1) * 0.5;
       const cy = hoverTile.gy + (def.size - 1) * 0.5;
@@ -1099,7 +1132,7 @@ export function renderWorld(
     const sel = world.buildings.find((b) => b.id === selectedBuildingId);
     if (sel) {
       const def = BUILDINGS[sel.type];
-      const radius = def.revealRadius ?? def.serviceRadius;
+      const radius = def.revealRadius ?? def.serviceRadius ?? NEIGHBOR_EFFECTS[sel.type]?.radius;
       if (radius) {
         const center = getBuildingCenter(sel);
         drawServiceRadiusOverlay(
@@ -1191,6 +1224,11 @@ export function renderWorld(
     } else {
       drawCitizen(ctx, item.w);
     }
+  }
+
+  // 5. Which houses would like or dislike the building about to be placed
+  if (toolMode.kind === 'build' && hoverTile && inBounds(hoverTile.gx, hoverTile.gy, world.width, world.height)) {
+    drawNeighborMarks(ctx, world, toolMode.buildingType, hoverTile.gx, hoverTile.gy);
   }
 
   ctx.restore();
